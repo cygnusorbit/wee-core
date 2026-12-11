@@ -1,0 +1,207 @@
+<?php
+/**
+ * Options section extension (Avada parity layer E, patch 283): Privacy & Consent, field for field.
+ *
+ * @package WeeCore
+ */
+
+use WeeCore\Options\F;
+use WeeCore\Options\Parity\Privacy;
+
+defined( 'ABSPATH' ) || exit;
+
+$weeo_types = Privacy::types();
+$weeo_info  = static function ( string $title ): array {
+	return F::note( $title, 'banner', array( 'style' => 'title' ) );
+};
+$weeo_t     = static function ( string $label, string $default ): array {
+	return F::text( $label, $default, array( 'group' => 'banner' ) );
+};
+$weeo_a     = static function ( string $label, string $default ): array {
+	return F::area( $label, 'html', $default, array( 'group' => 'banner', 'rows' => 3 ) );
+};
+
+return array(
+	// avada-privacy v1
+	'fields' => array(
+		'note_privacy'      => F::note( '<strong>IMPORTANT NOTE:</strong> ' . __( 'The options in this section help you comply more easily with data privacy regulations, like the GDPR. They do not make a site compliant on their own: check with your legal advisor which consent your site needs.', 'wee-core' ), 'banner' ),
+		'fonts_mode'        => F::choice( __( 'Google & Font Awesome Fonts Mode', 'wee-core' ), array( 'local' => __( 'Local', 'wee-core' ), 'cdn' => __( 'CDN', 'wee-core' ) ), 'cdn', array( 'group' => 'banner' ) ),
+		'embed_types'       => F::multi( __( 'Privacy Consent Types', 'wee-core' ), 'banner', $weeo_types, 'youtube' ),
+		'embed_defaults'    => F::multi( __( 'Privacy Selected Consent Types', 'wee-core' ), 'banner', $weeo_types, '' ),
+		'info_embeds'       => $weeo_info( __( 'Third-Party Embeds', 'wee-core' ) ),
+		'embed_desc'        => $weeo_a( __( 'Third-Party Embed Description', 'wee-core' ), 'Embeds from this vendor are blocked and replaced with a placeholder until consent is given.' ),
+		'info_google'       => $weeo_info( __( 'Google Consent Mode v2', 'wee-core' ) ),
+		'ga_label'          => $weeo_t( __( 'Google Analytics Label', 'wee-core' ), 'Google Analytics' ),
+		'ga_desc'           => $weeo_a( __( 'Google Analytics Description', 'wee-core' ), 'Enables Google Analytics to store data about your visit, such as pages viewed, time spent, and interactions, to help us understand and improve the site.' ),
+		'gad_label'         => $weeo_t( __( 'Google Advertising Cookies Label', 'wee-core' ), 'Google Advertising Cookies' ),
+		'gad_desc'          => $weeo_a( __( 'Google Advertising Cookies Description', 'wee-core' ), 'Enables Google to store cookies used for advertising, such as tracking ad clicks and measuring conversion rates.' ),
+		'gud_label'         => $weeo_t( __( 'Google Advertising User Data Label', 'wee-core' ), 'Google Advertising User Data' ),
+		'gud_desc'          => $weeo_a( __( 'Google Advertising User Data Description', 'wee-core' ), 'Allows Google to collect and use your data for ad targeting and to measure the performance of advertising campaigns.' ),
+		'gap_label'         => $weeo_t( __( 'Google Advertising Personalization Label', 'wee-core' ), 'Google Advertising Personalization' ),
+		'gap_desc'          => $weeo_a( __( 'Google Advertising Personalization Description', 'wee-core' ), 'Allows Google to show you personalised ads based on your interests and browsing history.' ),
+		'info_hubspot'      => $weeo_info( __( 'HubSpot Consent', 'wee-core' ) ),
+		'hs_label'          => $weeo_t( __( 'HubSpot Label', 'wee-core' ), 'HubSpot' ),
+		'hs_desc'           => $weeo_a( __( 'HubSpot Description', 'wee-core' ), 'Enables HubSpot to track your activity on this site, power the live chat widget, and manage marketing interactions.' ),
+		'info_cats'         => $weeo_info( __( 'Consent Categories', 'wee-core' ) ),
+		'consent_cats'      => F::rows(
+			__( 'Consent Categories', 'wee-core' ),
+			'banner',
+			array(
+				'type'        => array( 'select', __( 'Category Type', 'wee-core' ), Privacy::cat_types() ),
+				'title'       => array( 'text', __( 'Title', 'wee-core' ) ),
+				'description' => array( 'textarea', __( 'Description', 'wee-core' ) ),
+			),
+			array( 'title_key' => 'title' )
+		),
+		'group_toggle'      => F::toggle( __( 'Group Master Toggle', 'wee-core' ), false, array( 'group' => 'banner' ) ),
+		'wp_cookies'        => F::toggle( __( 'List WordPress Necessary Cookies', 'wee-core' ), false, array( 'group' => 'banner' ) ),
+		'nec_opacity'       => F::n( __( 'Necessary Cookies Opacity', 'wee-core' ), 'banner', '0.7', '', '', '', array( 'min' => 0, 'max' => 1, 'step' => 0.05 ) ),
+		'show_lifespan'     => F::toggle( __( 'Show Cookie Lifespan', 'wee-core' ), false, array( 'group' => 'banner' ) ),
+		'show_desc'         => F::toggle( __( 'Show Cookie Description', 'wee-core' ), false, array( 'group' => 'banner' ) ),
+		'desc_toggle'       => F::toggle( __( 'Cookie Description Toggle', 'wee-core' ), false, array( 'group' => 'banner' ) ),
+		'info_bar'          => $weeo_info( __( 'Privacy & Consent Bar', 'wee-core' ) ),
+		'link_hover'        => F::c( __( 'Privacy Bar Link Hover Color', 'wee-core' ), 'banner' ),
+		'btn_action'        => F::choice( __( 'Privacy Bar Primary Button Action', 'wee-core' ), array( 'dismiss' => __( 'Dismiss Only', 'wee-core' ), 'save' => __( 'Save Pre-selected', 'wee-core' ), 'contextual' => __( 'Save on Change', 'wee-core' ) ), 'dismiss', array( 'group' => 'banner' ) ),
+		'main_layout'       => F::choice( __( 'Privacy Bar Layout', 'wee-core' ), array( 'centered' => __( 'Centered', 'wee-core' ), 'edges' => __( 'Edges', 'wee-core' ), 'stacked' => __( 'Stacked', 'wee-core' ) ), 'centered', array( 'group' => 'banner' ) ),
+		'more'              => F::toggle( __( 'Privacy Bar Settings', 'wee-core' ), false, array( 'group' => 'banner' ) ),
+		'more_style'        => F::choice( __( 'Privacy Bar Settings Style', 'wee-core' ), array( 'link' => __( 'Inline Link', 'wee-core' ), 'button' => __( 'Button', 'wee-core' ), 'link_buttons' => __( 'Standalone Link', 'wee-core' ) ), 'link', array( 'group' => 'banner' ) ),
+		'update_text'       => $weeo_t( __( 'Privacy Bar Primary Button Update Text', 'wee-core' ), 'Update Settings' ),
+		'content_layout'    => F::choice( __( 'Privacy Bar Content Layout', 'wee-core' ), array( 'columns' => __( 'Columns', 'wee-core' ), 'tabs' => __( 'Tabs', 'wee-core' ) ), 'columns', array( 'group' => 'banner' ) ),
+		'content_width'     => F::dim( __( 'Privacy Bar Content Max Width', 'wee-core' ), '50%', array( 'group' => 'banner' ) ),
+		'tabs_height'       => F::dim( __( 'Privacy Bar Tabs Content Height', 'wee-core' ), '', array( 'group' => 'banner' ) ),
+		'tabs_border_size'  => F::n( __( 'Privacy Bar Tabs Border Size', 'wee-core' ), 'banner', '1', '', '', '', array( 'min' => 0, 'max' => 10, 'step' => 1 ) ),
+		'tabs_border_color' => F::c( __( 'Privacy Bar Tabs Border Color', 'wee-core' ), 'banner' ),
+		'tabs_active_bg'    => F::c( __( 'Privacy Bar Tabs Active Background Color', 'wee-core' ), 'banner' ),
+		'tabs_pad'          => F::sp( __( 'Privacy Bar Tabs Content Padding', 'wee-core' ), 'banner', '', 'padding', '20px|20px|20px|20px' ),
+		'col_gap'           => F::dim( __( 'Privacy Bar Column Gap', 'wee-core' ), '30px', array( 'group' => 'banner' ) ),
+		'item_style'        => F::choice( __( 'Privacy Bar Consent Item Style', 'wee-core' ), array( 'checkbox' => __( 'Checkbox', 'wee-core' ), 'toggle' => __( 'Toggle', 'wee-core' ) ), 'toggle', array( 'group' => 'banner' ) ),
+		'thumb_color'       => F::c( __( 'Privacy Bar Consent Toggle Thumb Color', 'wee-core' ), 'banner' ),
+		'lifespan_color'    => F::c( __( 'Privacy Bar Cookie Lifespan Color', 'wee-core' ), 'banner' ),
+		'desc_font_size'    => F::dim( __( 'Privacy Bar Cookie Description Font Size', 'wee-core' ), '0.85em', array( 'group' => 'banner' ) ),
+		'accept_all'        => F::toggle( __( 'Privacy Bar Accept All Button', 'wee-core' ), false, array( 'group' => 'banner' ) ),
+		'accept_all_text'   => $weeo_t( __( 'Privacy Bar Accept All Button Text', 'wee-core' ), 'Accept All' ),
+	),
+	'fields_override' => array(
+		'days'              => F::n( __( 'Remember the choice for (days)', 'wee-core' ), 'banner', '30', '', '', '', array( 'min' => 1, 'max' => 366, 'step' => 1 ) ),
+		'pad'               => F::sp( __( 'Padding', 'wee-core' ), 'styling', '', 'padding', '15px|30px|15px|30px' ),
+		'message'           => F::area( __( 'Notice text', 'wee-core' ), 'html', 'This website uses cookies and third party services.', array( 'rows' => 3 ) ),
+		'accept'            => F::text( __( 'Accept button text', 'wee-core' ), 'OK' ),
+		'show_decline'      => F::toggle( __( 'Show a decline button', 'wee-core' ), false ),
+		'decline'           => F::text( __( 'Decline button text', 'wee-core' ), 'Reject All' ),
+		'width'             => F::dim( __( 'Maximum width', 'wee-core' ), '', array( 'group' => 'design' ) ),
+		'panel_title_size'  => F::d( __( 'Panel title size', 'wee-core' ), 'panel', '.weelloow-cc__title', 'font-size', '13px' ),
+		'panel_title_color' => F::c( __( 'Panel title colour', 'wee-core' ), 'panel', '.weelloow-cc__title', 'color' ),
+		'switch_on'         => F::c( __( 'Slide switch colour when on', 'wee-core' ), 'panel', '.weelloow-cc__check:checked+.weelloow-cc__switch', 'background' ),
+		'switch_off'        => F::c( __( 'Slide switch colour when off', 'wee-core' ), 'panel', '.weelloow-cc__switch', 'background' ),
+		'row_desc'          => F::c( __( 'Category description colour', 'wee-core' ), 'panel', '.weelloow-cc__desc', 'color' ),
+		'link_color'        => F::c( __( 'Link colour', 'wee-core' ), 'styling', '.weelloow-cookie a', 'color' ),
+		'prefs_label'       => F::text( __( 'Preferences button text', 'wee-core' ), 'Settings' ),
+		'embed_text'        => F::text( __( 'Placeholder message', 'wee-core' ), '', array( 'desc' => __( 'Shown on blocked embeds. {vendor} becomes the vendor name. Empty: "For privacy reasons {vendor} needs your permission to be loaded."', 'wee-core' ) ) ),
+		'embed_btn'         => F::text( __( 'Placeholder button text', 'wee-core' ), 'I Accept' ),
+	),
+	'descs' => array(
+		'fonts_mode'        => __( 'When set to "Local", the Google and Font Awesome fonts set in Global Options will be downloaded to your server. Set to "CDN" to use the Google and FontAwesome CDNs.', 'wee-core' ),
+		'embed_gate'        => __( 'Turn on to prevent scripts and embeds from loading until user consent is given.', 'wee-core' ),
+		'days'              => __( 'Controls how long the consent cookie should be stored for. In days.', 'wee-core' ),
+		'embed_types'       => __( 'Select the types of embeds which you would like to require consent. Custom Code Snippets with a privacy category are automatically included and do not need to be selected here.', 'wee-core' ),
+		'embed_defaults'    => __( 'Select the types of embeds which you would like to have checked by default. This applies to both the privacy bar and the privacy element.', 'wee-core' ),
+		'embed_desc'        => __( 'Controls the frontend description shown below each third-party embed consent checkbox (YouTube, Instagram, Google Maps, etc.).', 'wee-core' ),
+		'embed_bg'          => __( 'Controls the background color for the privacy placeholders.', 'wee-core' ),
+		'embed_color'       => __( 'Controls the text color for the embed placeholders.', 'wee-core' ),
+		'ga_label'          => __( 'Controls the frontend label for the Google Analytics Storage consent checkbox.', 'wee-core' ),
+		'ga_desc'           => __( 'Controls the frontend description shown below the Google Analytics Storage consent checkbox.', 'wee-core' ),
+		'gad_label'         => __( 'Controls the frontend label for the Google Ad Storage consent checkbox.', 'wee-core' ),
+		'gad_desc'          => __( 'Controls the frontend description shown below the Google Ad Storage consent checkbox.', 'wee-core' ),
+		'gud_label'         => __( 'Controls the frontend label for the Google Ad User Data consent checkbox.', 'wee-core' ),
+		'gud_desc'          => __( 'Controls the frontend description shown below the Google Ad User Data consent checkbox.', 'wee-core' ),
+		'gap_label'         => __( 'Controls the frontend label for the Google Ad Personalization consent checkbox.', 'wee-core' ),
+		'gap_desc'          => __( 'Controls the frontend description shown below the Google Ad Personalization consent checkbox.', 'wee-core' ),
+		'hs_label'          => __( 'Controls the frontend label for the HubSpot consent checkbox.', 'wee-core' ),
+		'hs_desc'           => __( 'Controls the frontend description shown below the HubSpot consent checkbox.', 'wee-core' ),
+		'consent_cats'      => __( 'Defines the consent categories displayed in the Privacy & Consent Bar and the Privacy & Consent Element. Each entry sets the category type, title, and description shown to visitors when grouped layout is used. Click the "Add" button to add additional categories.', 'wee-core' ),
+		'group_toggle'      => __( 'Display a master checkbox next to each group title to enable or disable all items in the group at once. The "Necessary" group is excluded.', 'wee-core' ),
+		'wp_cookies'        => __( 'Enable to also list the standard WordPress cookies (login, cookie check and admin settings). Necessary cookies set by WeellooW and by active plugins such as WooCommerce are always listed. Note: Necessary cookies are only displayed if a consent category with the "Necessary Cookies" type is present in the Consent Categories above.', 'wee-core' ),
+		'nec_opacity'       => __( 'Controls the opacity of necessary cookie items to visually indicate they cannot be toggled off. In pixels.', 'wee-core' ),
+		'show_lifespan'     => __( 'Whether to display the cookie lifespan next to each consent item.', 'wee-core' ),
+		'show_desc'         => __( 'Whether to display the cookie description for each consent item.', 'wee-core' ),
+		'desc_toggle'       => __( 'Add a toggle button next to each consent item to expand/collapse its description. Descriptions start collapsed.', 'wee-core' ),
+		'enabled'           => __( 'Turn on to enable a privacy & consent bar at the bottom of the page.', 'wee-core' ),
+		'pad'               => __( 'Controls the top/right/bottom/left paddings of the privacy bar area. Enter values including any valid CSS unit, ex: 15px, 15px, 30px, 30px.', 'wee-core' ),
+		'bg'                => __( 'Controls the background color for the privacy bar.', 'wee-core' ),
+		'font_size'         => __( 'Controls the font size for the privacy bar content. Enter value including any valid CSS unit, ex: 13px.', 'wee-core' ),
+		'text'              => __( 'Controls the text color for the privacy bar content.', 'wee-core' ),
+		'link_color'        => __( 'Controls the link color for the privacy bar.', 'wee-core' ),
+		'link_hover'        => __( 'Controls the link hover color for the privacy bar.', 'wee-core' ),
+		'message'           => __( 'Enter the text which you want to appear on the privacy bar.', 'wee-core' ),
+		'btn_action'        => __( '"Dismiss Only" — the button closes the bar without saving any consent; visitors grant consent via placeholders or the details panel. "Save Pre-selected" — the button immediately saves the consent types selected under "Privacy Selected Consent Types". "Save on Change" — the button is hidden until the visitor opens the details panel and changes a checkbox; it then appears as a contextual save action. Note: regardless of this setting, once the settings panel is open the button always saves the current checkbox selection.', 'wee-core' ),
+		'accept'            => __( 'Controls the text for the primary privacy bar button. With the "Save on Change" action this text is not shown, as the button only appears after a checkbox changes and uses the "Privacy Bar Primary Button Update Text" instead.', 'wee-core' ),
+		'btn_font'          => __( 'Controls the font size of the privacy bar buttons. Their padding then scales with it. Leave empty to use the global button font size and padding. Enter value including any valid CSS unit, ex: .', 'wee-core' ),
+		'main_layout'       => __( 'Controls how the message text and action buttons are arranged. "Centered" keeps them together, centered on one row. "Edges" places the text and buttons on one row, pushed to opposite sides. "Stacked" moves the buttons to a centered second row below the message text.', 'wee-core' ),
+		'width'             => __( "Controls the maximum width of the privacy bar's main row (the message text and action buttons), centered within the bar. Leave empty for full width. With the \"Stacked\" layout, this width applies to the message text only. On small screens, the message always uses the full width. Enter value including any valid CSS unit, ex: .", 'wee-core' ),
+		'more'              => __( 'If enabled, a settings section will be added to show more information and to provide checkboxes for tracking and third party embeds.', 'wee-core' ),
+		'more_style'        => __( 'Controls how the settings entry is rendered. "Inline Link" shows it inline within the bar text. "Button" renders it as a button alongside the other action buttons (more visible, recommended for clearer consent UX). "Standalone Link" shows it as a link placed next to the action buttons rather than within the text.', 'wee-core' ),
+		'prefs_label'       => __( 'Controls the link text for the privacy bar settings.', 'wee-core' ),
+		'update_text'       => __( 'Controls the text shown on the primary privacy bar button after a checkbox has changed in the details panel.', 'wee-core' ),
+		'content_layout'    => __( 'Controls the layout for the privacy bar content.', 'wee-core' ),
+		'content_width'     => __( 'Controls the maximum width of the content container. On mobile devices, the content always uses the full width. Enter value including any valid CSS unit, ex: 50%.', 'wee-core' ),
+		'tabs_height'       => __( 'Set a height for the tab content area, that all tabs will share. Content taller than this height will be scrollable. Leave empty to auto-size each tab to its content. Enter value including any valid CSS unit, ex: .', 'wee-core' ),
+		'panel_title_size'  => __( 'Controls the font size for the privacy bar heading text. Enter value including any valid CSS unit, ex: 13px.', 'wee-core' ),
+		'panel_title_color' => __( 'Controls the text color of the privacy bar heading font.', 'wee-core' ),
+		'tabs_border_size'  => __( 'Controls the border size for the tabs layout. In Pixels. In pixels.', 'wee-core' ),
+		'tabs_border_color' => __( 'Controls the border color for the tabs layout.', 'wee-core' ),
+		'tabs_active_bg'    => __( 'Controls the background color of the active tab.', 'wee-core' ),
+		'tabs_pad'          => __( 'Controls the padding for the tab content area. Enter values including any valid CSS unit, ex: 20px, 20px, 20px, 20px.', 'wee-core' ),
+		'col_gap'           => __( 'Controls the gap between columns in the privacy bar content. Enter value including any valid CSS unit, ex: 30px.', 'wee-core' ),
+		'item_style'        => __( 'Choose between standard checkboxes or slide toggles for the consent items.', 'wee-core' ),
+		'switch_off'        => __( 'Track color when a consent item is disabled.', 'wee-core' ),
+		'switch_on'         => __( 'Track color when a consent item is enabled.', 'wee-core' ),
+		'thumb_color'       => __( 'Color of the toggle thumb.', 'wee-core' ),
+		'lifespan_color'    => __( 'Controls the text color for the cookie lifespan shown next to each consent option. Leave empty to inherit from "Privacy Bar Text Color".', 'wee-core' ),
+		'row_desc'          => __( 'Controls the text color for the cookie descriptions shown below each consent option. Leave empty to inherit from "Privacy Bar Text Color".', 'wee-core' ),
+		'desc_font_size'    => __( 'Controls the font size for the cookie descriptions shown below each consent option. Enter value including any valid CSS unit, ex: 0.85em.', 'wee-core' ),
+		'accept_all'        => __( 'If enabled, the privacy bar will be extended with a button that grants consent for every available type, regardless of which checkboxes the visitor has toggled.', 'wee-core' ),
+		'accept_all_text'   => __( 'Controls the link text for the privacy bar accept all button.', 'wee-core' ),
+		'show_decline'      => __( 'If enabled, the privacy bar will be extended with a button that allows users to reject all.', 'wee-core' ),
+		'decline'           => __( 'Controls the link text for the privacy bar reject all button.', 'wee-core' ),
+		'cat_an_code'       => __( 'Scripts that run only with "Statistics" consent (for example a Google Analytics snippet). Listed in the Statistics consent category.', 'wee-core' ),
+		'cat_mk_code'       => __( 'Scripts that run only with "Marketing" consent (for example an ads pixel). Listed in the Marketing consent category.', 'wee-core' ),
+		'cat_fn_code'       => __( 'Scripts that run only with "Functional" consent. Listed in the Functional consent category.', 'wee-core' ),
+	),
+	'deps' => array(
+		'message'      => array(),
+		'accept'       => array(),
+		'decline'      => array(),
+		'policy_url'   => array(),
+		'policy_label' => array(),
+		'position'     => array(),
+		'days'         => array(),
+		'bg'           => array(),
+		'text'         => array(),
+		'btn_bg'       => array(),
+		'btn_text'     => array(),
+		'show_decline' => array(),
+		'embed_text'   => array(),
+		'embed_btn'    => array(),
+		'cat_fn_code'  => array(),
+	),
+	'field_order' => array(
+		'note_privacy', 'fonts_mode', 'embed_gate', 'days', 'embed_types', 'embed_defaults',
+		'info_embeds', 'embed_desc', 'embed_bg', 'embed_color',
+		'info_google', 'ga_label', 'ga_desc', 'gad_label', 'gad_desc', 'gud_label', 'gud_desc', 'gap_label', 'gap_desc',
+		'info_hubspot', 'hs_label', 'hs_desc',
+		'info_cats', 'consent_cats', 'group_toggle', 'wp_cookies', 'nec_opacity', 'show_lifespan', 'show_desc', 'desc_toggle',
+		'info_bar', 'enabled', 'pad', 'bg', 'font_size', 'text', 'link_color', 'link_hover', 'message', 'btn_action', 'accept', 'btn_font', 'main_layout', 'width',
+		'more', 'more_style', 'prefs_label', 'update_text', 'content_layout', 'content_width', 'tabs_height', 'panel_title_size', 'panel_title_color',
+		'tabs_border_size', 'tabs_border_color', 'tabs_active_bg', 'tabs_pad', 'col_gap', 'item_style', 'switch_off', 'switch_on', 'thumb_color',
+		'lifespan_color', 'row_desc', 'desc_font_size', 'accept_all', 'accept_all_text', 'show_decline', 'decline',
+	),
+	'css' => static function ( array $v ): string {
+		return Privacy::css( $v );
+	},
+	'js' => static function ( array $v ): array {
+		return Privacy::js( $v );
+	},
+	'hooks' => static function ( array $v ): void {
+		Privacy::boot( $v );
+	},
+);
