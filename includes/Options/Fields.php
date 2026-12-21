@@ -381,6 +381,7 @@ final class Fields {
 
 		$labels = array(
 			'family'      => __( 'Font Family', 'wee-core' ),
+			'backup'      => __( 'Backup Font', 'wee-core' ), // wee-patch-431
 			'variant'     => __( 'Variant', 'wee-core' ),
 			'size'        => __( 'Font Size', 'wee-core' ),
 			'line_height' => __( 'Line Height', 'wee-core' ),
@@ -446,7 +447,7 @@ final class Fields {
 					);
 				}
 
-				return '<div class="weeo-fonts weeo-rows" data-weeo-rows data-title="' . esc_attr( isset( $field['title_key'] ) ? (string) $field['title_key'] : '' ) . '" data-cols="' . esc_attr( (string) wp_json_encode( $cols ) ) . '" data-i18n="' . esc_attr( (string) wp_json_encode( array( 'delete' => __( 'Delete', 'wee-core' ) ) ) ) . '"><input type="hidden" name="' . esc_attr( $name ) . '" id="' . esc_attr( $dom ) . '" value="' . esc_attr( $value ) . '"><div class="weeo-fonts__list"></div><button type="button" class="button weeo-fonts__add">' . esc_html__( 'Add', 'wee-core' ) . '</button></div>';
+				return '<div class="weeo-fonts weeo-rows" data-weeo-rows data-title="' . esc_attr( isset( $field['title_key'] ) ? (string) $field['title_key'] : '' ) . '" data-cols="' . esc_attr( (string) wp_json_encode( $cols ) ) . '" data-i18n="' . esc_attr( (string) wp_json_encode( array( 'delete' => __( 'Delete', 'wee-core' ) ) ) ) . '"><input type="hidden" name="' . esc_attr( $name ) . '" id="' . esc_attr( $dom ) . '" value="' . esc_attr( $value ) . '"><div class="weeo-fonts__list"></div><button type="button" class="button weeo-fonts__add">' . ( isset( $field['add_label'] ) ? esc_html( (string) $field['add_label'] ) : esc_html__( 'Add', 'wee-core' ) ) . '</button></div>';
 
 			case 'socials':
 				return '<div class="weeo-fonts weeo-socials" data-weeo-socials data-i18n="' . esc_attr( (string) wp_json_encode( array( 'network' => __( 'Social Network', 'wee-core' ), 'link' => __( 'Custom Link', 'wee-core' ), 'title' => __( 'Custom Icon Title', 'wee-core' ), 'image' => __( 'Choose the image you want to use as icon', 'wee-core' ), 'delete' => __( 'Delete', 'wee-core' ), 'upload' => __( 'Upload', 'wee-core' ), 'remove' => __( 'Remove', 'wee-core' ), 'networks' => (array) $field['choices'] ) ) ) . '"><input type="hidden" name="' . esc_attr( $name ) . '" id="' . esc_attr( $dom ) . '" value="' . esc_attr( $value ) . '"><div class="weeo-fonts__list"></div><button type="button" class="button weeo-fonts__add">' . esc_html__( 'Add', 'wee-core' ) . '</button></div>';
@@ -534,6 +535,9 @@ final class Fields {
 
 			case 'image':
 				return '<input type="url" class="weeo-image" name="' . esc_attr( $name ) . '" id="' . esc_attr( $dom ) . '" value="' . esc_attr( $value ) . '" autocomplete="off" placeholder="https://"><button type="button" class="button" data-weeo-media="' . esc_attr( $dom ) . '">' . esc_html__( 'Upload', 'wee-core' ) . '</button>';
+
+			case 'font': // wee-patch-431: search picker (Standard, Custom, Google), see options.js
+				return '<input type="text" class="weeo-fontpick" name="' . esc_attr( $name ) . '" id="' . esc_attr( $dom ) . '" value="' . esc_attr( $value ) . '" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false">';
 
 			default:
 				return '<input type="text" name="' . esc_attr( $name ) . '" id="' . esc_attr( $dom ) . '" value="' . esc_attr( $value ) . '" autocomplete="off">';

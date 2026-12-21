@@ -121,6 +121,30 @@ return array(
 				return $names + $labels;
 			}
 		);
+		// Dark-mode values. A switch that was never saved leaves the dark value saved with
+		// the builder tokens in force, so sites keep what the Design Tokens page stored.
+		add_filter(
+			'wee_builder_managed_dark',
+			static function ( $dark ) use ( $v ) {
+				$dark = is_array( $dark ) ? $dark : array();
+
+				foreach ( array( 'primary', 'secondary', 'accent', 'light', 'text', 'background', 'surface', 'muted', 'line' ) as $id ) {
+					$on = (string) ( $v[ 'dark_' . $id . '_on' ] ?? '' );
+
+					if ( '' === $on ) {
+						continue;
+					}
+
+					$value = '1' === $on ? (string) ( $v[ 'dark_' . $id ] ?? '' ) : '';
+
+					foreach ( 'background' === $id ? array( 'background', 'bg' ) : array( $id ) as $slug ) {
+						$dark[ $slug ] = $value;
+					}
+				}
+
+				return $dark;
+			}
+		);
 		add_filter(
 			'wee_builder_managed_colors',
 			static function ( $colors ) use ( $v ) {

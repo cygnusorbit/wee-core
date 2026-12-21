@@ -79,6 +79,8 @@ final class Page {
 		if ( $code ) {
 			wp_add_inline_script( 'weelloow-options', 'window.weeoCode=' . wp_json_encode( $code ) . ';', 'before' );
 		}
+
+		wp_add_inline_script( 'weelloow-options', 'window.weeoFonts=' . wp_json_encode( \WeeCore\Options\Parity\Typo::picker_data() ) . ';', 'before' ); // wee-patch-431
 	}
 
 	public static function handle(): void {

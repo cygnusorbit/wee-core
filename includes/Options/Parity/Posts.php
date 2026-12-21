@@ -15,10 +15,10 @@ defined( 'ABSPATH' ) || exit;
 final class Posts {
 
 	/** Blog archives that are not portfolio archives. */
-	public const ARCH = 'body.archive:not(.post-type-archive-weelloow_portfolio):not(.tax-weelloow_portfolio_cat)';
+	public const ARCH = 'body.archive:not(.post-type-archive-weelloow_portfolio):not(.tax-weelloow_portfolio_cat):not(.tax-weelloow_portfolio_skill):not(.tax-weelloow_portfolio_tag)';
 
 	/** @var array<int,string> Portfolio archive body classes. */
-	public const PF = array( 'body.post-type-archive-weelloow_portfolio', 'body.tax-weelloow_portfolio_cat' );
+	public const PF = array( 'body.post-type-archive-weelloow_portfolio', 'body.tax-weelloow_portfolio_cat', 'body.tax-weelloow_portfolio_skill', 'body.tax-weelloow_portfolio_tag' );
 
 	/** @var array<string,bool> Blocks found inside the current post template. */
 	private static array $tpl = array();
@@ -84,7 +84,7 @@ final class Posts {
 	}
 
 	public static function is_pf_list(): bool {
-		return is_post_type_archive( 'weelloow_portfolio' ) || is_tax( 'weelloow_portfolio_cat' );
+		return is_post_type_archive( 'weelloow_portfolio' ) || is_tax( array( 'weelloow_portfolio_cat', 'weelloow_portfolio_skill', 'weelloow_portfolio_tag' ) );
 	}
 
 	/** Blog page title bar override for this request: '', bar_and_content, content_only or hide. */
@@ -397,6 +397,12 @@ final class Posts {
 				$html = str_replace( '<a href=', '<a target="_blank" rel="noopener" href=', $html );
 			}
 
+			$custom = PortfolioMeta::get( $id, 'link_url' );
+
+			if ( '' !== $custom ) {
+				$html = str_replace( 'href="' . esc_url( (string) get_permalink( $id ) ) . '"', 'href="' . esc_url( $custom ) . '"', $html );
+			}
+
 			if ( $no_text ) {
 				return $img;
 			}
@@ -480,8 +486,11 @@ final class Posts {
 	 * @param array<string,mixed> $s Social values.
 	 */
 	public static function project( string $html, int $id, array $p, array $s ): string {
-		$on   = static function ( string $k, bool $def ) use ( $p ): bool {
-			return isset( $p[ $k ] ) ? '1' === (string) $p[ $k ] : $def;
+		$map  = array( 'first_image' => 'first_image', 'desc_title' => 'desc_title', 'details' => 'details', 'show_author' => 'author', 'show_share' => 'share', 'show_related' => 'related' );
+		$on   = static function ( string $k, bool $def ) use ( $p, $id, $map ): bool {
+			$global = isset( $p[ $k ] ) ? '1' === (string) $p[ $k ] : $def;
+
+			return isset( $map[ $k ] ) ? PortfolioMeta::show( $id, $map[ $k ], $global ) : $global;
 		};
 		$ids  = $on( 'featured_single', true ) ? Gallery::ids( $id ) : array();
 
@@ -490,7 +499,12 @@ final class Posts {
 		}
 
 		$img  = Gallery::html( $ids );
-		$half = '' !== $img && isset( $p['image_width'] ) && 'half' === (string) $p['image_width'];
+		$wmeta = PortfolioMeta::get( $id, 'image_width' );
+		$half  = '' !== $img && ( '' !== $wmeta ? 'half' === $wmeta : isset( $p['image_width'] ) && 'half' === (string) $p['image_width'] );
+		$video = PortfolioMeta::get( $id, 'video' );
+		$vurl  = PortfolioMeta::get( $id, 'video_url' );
+		$img   = '' !== $video ? '<div class="weelloow-project__video">' . $video . '</div>' . $img : $img;
+		$img  .= '' !== $vurl && '' === $video ? '<p class="weelloow-project__videolink"><a href="' . esc_url( $vurl ) . '" target="_blank" rel="noopener">' . esc_html__( 'Watch the video', 'wee-core' ) . '</a></p>' : '';
 		$desc = $on( 'desc_title', true ) ? '<h3 class="weelloow-project__heading">' . esc_html__( 'Project Description', 'wee-core' ) . '</h3>' : '';
 		$det  = '';
 
@@ -500,6 +514,28 @@ final class Posts {
 
 			if ( is_string( $terms ) && '' !== $terms ) {
 				$rows .= '<div class="weelloow-project__row"><h4>' . esc_html__( 'Categories:', 'wee-core' ) . '</h4><div>' . $terms . '</div></div>';
+			}
+
+			foreach ( array( 'weelloow_portfolio_skill' => __( 'Skills:', 'wee-core' ), 'weelloow_portfolio_tag' => __( 'Tags:', 'wee-core' ) ) as $tax => $label ) {
+				$list = get_the_term_list( $id, $tax, '', ', ', '' );
+
+				if ( is_string( $list ) && '' !== $list ) {
+					$rows .= '<div class="weelloow-project__row"><h4>' . esc_html( $label ) . '</h4><div>' . $list . '</div></div>';
+				}
+			}
+
+			$purl = PortfolioMeta::get( $id, 'project_url' );
+
+			if ( '' !== $purl ) {
+				$ptxt  = PortfolioMeta::get( $id, 'project_text' );
+				$rows .= '<div class="weelloow-project__row"><h4>' . esc_html__( 'Project URL:', 'wee-core' ) . '</h4><div><a href="' . esc_url( $purl ) . '" target="_blank" rel="noopener">' . esc_html( '' !== $ptxt ? $ptxt : $purl ) . '</a></div></div>';
+			}
+
+			$curl = PortfolioMeta::get( $id, 'copy_url' );
+			$ctxt = PortfolioMeta::get( $id, 'copy_text' );
+
+			if ( '' !== $curl || '' !== $ctxt ) {
+				$rows .= '<div class="weelloow-project__row"><h4>' . esc_html__( 'Copyright:', 'wee-core' ) . '</h4><div>' . ( '' !== $curl ? '<a href="' . esc_url( $curl ) . '" target="_blank" rel="noopener">' . esc_html( '' !== $ctxt ? $ctxt : $curl ) . '</a>' : esc_html( $ctxt ) ) . '</div></div>';
 			}
 
 			if ( $on( 'show_author', false ) ) {
@@ -514,6 +550,14 @@ final class Posts {
 
 		if ( $on( 'show_share', true ) ) {
 			$out .= Social::share_html( $s, (string) get_permalink( $id ), (string) get_the_title( $id ) );
+		}
+
+		if ( PortfolioMeta::show( $id, 'pn_nav', true ) ) {
+			$prev = get_adjacent_post( false, '', true, 'weelloow_portfolio_cat' );
+			$next = get_adjacent_post( false, '', false, 'weelloow_portfolio_cat' );
+			$nav  = ( $prev instanceof \WP_Post ? '<a class="weelloow-project__prev" rel="prev" href="' . esc_url( (string) get_permalink( $prev ) ) . '">&larr; ' . esc_html( get_the_title( $prev ) ) . '</a>' : '' )
+				. ( $next instanceof \WP_Post ? '<a class="weelloow-project__next" rel="next" href="' . esc_url( (string) get_permalink( $next ) ) . '">' . esc_html( get_the_title( $next ) ) . ' &rarr;</a>' : '' );
+			$out .= '' !== $nav ? '<nav class="weelloow-project__pn" aria-label="' . esc_attr__( 'Project navigation', 'wee-core' ) . '">' . $nav . '</nav>' : '';
 		}
 
 		if ( $on( 'show_related', true ) ) {
@@ -656,8 +700,12 @@ final class Posts {
 			return false;
 		}
 
-		if ( 'weelloow_portfolio' === $type && isset( $all['portfolio']['comments'] ) && '1' !== (string) $all['portfolio']['comments'] ) {
-			return false;
+		if ( 'weelloow_portfolio' === $type ) {
+			$global = ! isset( $all['portfolio']['comments'] ) || '1' === (string) $all['portfolio']['comments'];
+
+			if ( ! PortfolioMeta::show( (int) $post_id, 'comments', $global ) ) {
+				return false;
+			}
 		}
 
 		return $open;

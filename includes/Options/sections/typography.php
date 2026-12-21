@@ -16,6 +16,20 @@ $weelloow_stacks = array(
 	'custom'   => __( 'Custom font stack', 'wee-core' ),
 );
 
+$weelloow_saved_font = static function ( string $slug ): string {
+	if ( ! class_exists( '\\WeeBuilder\\Style\\GlobalStyles' ) ) {
+		return '';
+	}
+
+	foreach ( (array) ( \WeeBuilder\Style\GlobalStyles::get()['fonts'] ?? array() ) as $item ) {
+		if ( is_array( $item ) && ( $item['slug'] ?? '' ) === $slug ) {
+			return (string) ( $item['stack'] ?? '' );
+		}
+	}
+
+	return '';
+};
+
 $weelloow_size = static function ( string $label, string $default ): array {
 	return array(
 		'type'    => 'dimension',
@@ -120,6 +134,8 @@ return array(
 			'desc'    => __( 'A length such as 1rem or clamp(1rem, 2vw, 2rem). Available as var(--wee-size-xxl) in the builder.', 'wee-core' ),
 			'default' => 'clamp(2rem, 1.5rem + 2vw, 3rem)',
 		),
+		'mono_font_custom'         => array( 'type' => 'font', 'label' => __( 'Monospace font stack', 'wee-core' ), 'default' => $weelloow_saved_font( 'mono' ), 'desc' => __( 'Code, numbers and labels. Available as var(--wee-font-mono) in the builder. Empty leaves the token unset.', 'wee-core' ) ),
+		'accent_font_custom'       => array( 'type' => 'font', 'label' => __( 'Accent font stack', 'wee-core' ), 'default' => $weelloow_saved_font( 'accent' ), 'desc' => __( 'Display and decorative text. Available as var(--wee-font-accent) in the builder. Empty leaves the token unset.', 'wee-core' ) ),
 		'set_headings_family'      => array( 'type' => 'font', 'label' => __( 'Headings font', 'wee-core' ), 'default' => '', 'desc' => __( 'Font stack of the Headings typography set. Empty keeps the theme font.', 'wee-core' ) ),
 		'set_headings_weight'      => array( 'type' => 'select', 'label' => __( 'Headings weight', 'wee-core' ), 'choices' => array( '' => __( 'Not set', 'wee-core' ), '100' => '100', '200' => '200', '300' => '300', '400' => '400', '500' => '500', '600' => '600', '700' => '700', '800' => '800', '900' => '900' ), 'default' => '' ),
 		'set_headings_size'        => array( 'type' => 'text', 'label' => __( 'Headings size', 'wee-core' ), 'default' => '' ),
@@ -157,6 +173,27 @@ return array(
 		),
 	),
 	'hooks'  => static function ( array $v ): void {
+		// wee-patch-431: load the Google families chosen in any Options font field (Local hosting applies).
+		add_action(
+			'wp_head',
+			static function (): void {
+				$href = \WeeCore\Options\Parity\Typo::google_href();
+
+				if ( '' === $href ) {
+					return;
+				}
+
+				$href = \WeeCore\Options\Parity\Privacy::font_href( $href );
+
+				if ( 0 === strpos( $href, 'https://fonts.googleapis.com/' ) ) {
+					echo '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
+				}
+
+				echo '<link rel="stylesheet" id="weelloow-google-fonts" href="' . esc_url( $href ) . '">' . "\n";
+			},
+			6
+		);
+
 		$stacks = array(
 			'system'   => '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif',
 			'humanist' => 'Optima,Candara,"Noto Sans",Helvetica,Arial,sans-serif',
@@ -207,6 +244,7 @@ return array(
 						'lineHeight'    => $v[ $p . 'line_height' ],
 						'letterSpacing' => $v[ $p . 'spacing' ],
 						'transform'     => $v[ $p . 'case' ],
+						'backup'        => isset( $v[ $p . 'backup' ] ) ? $v[ $p . 'backup' ] : '',
 					);
 					$old  = isset( $fonts[ $def[0] ] ) && is_array( $fonts[ $def[0] ] ) ? $fonts[ $def[0] ] : array();
 
@@ -220,9 +258,33 @@ return array(
 					$fonts[ $def[0] ] = array_merge( array_filter( $spec, static fn( $x ) => '' !== (string) $x ), array_filter( $old, static fn( $x ) => '' !== (string) $x ) );
 				}
 
+				// wee-patch-431: "Add New Typography Set" rows become more typography sets.
+				foreach ( \WeeCore\Options\Parity\Typo::extra_sets( isset( $v['extra_sets'] ) ? (string) $v['extra_sets'] : '' ) as $slug => $spec ) {
+					if ( ! isset( $fonts[ $slug ] ) ) {
+						$fonts[ $slug ] = $spec;
+					}
+				}
+
 				return $fonts;
 			},
 			20
+		);
+
+		// Monospace and accent font tokens (the Design Tokens page used to set these).
+		add_filter(
+			'wee_builder_managed_fonts',
+			static function ( $fonts ) use ( $v ) {
+				$fonts = is_array( $fonts ) ? $fonts : array();
+
+				foreach ( array( 'mono' => array( 'mono_font_custom', __( 'Monospace', 'wee-core' ) ), 'accent' => array( 'accent_font_custom', __( 'Accent', 'wee-core' ) ) ) as $slug => $def ) {
+					if ( '' !== (string) ( $v[ $def[0] ] ?? '' ) ) {
+						$fonts[ $slug ] = array( 'name' => $def[1], 'stack' => (string) $v[ $def[0] ] );
+					}
+				}
+
+				return $fonts;
+			},
+			25
 		);
 
 		add_filter(

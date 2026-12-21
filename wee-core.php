@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Wee-Core
  * Description:       Shared additions and core extras for the WeellooW family.
- * Version:           1.0.1
+ * Version:           1.0.4
  * Requires at least: 7.0
  * Requires PHP:      8.1
  * Author:            WeellooW
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WEE_CORE_VERSION', '1.0.1' );
+define( 'WEE_CORE_VERSION', '1.0.4' );
 define( 'WEE_CORE_FILE', __FILE__ );
 define( 'WEE_CORE_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -40,6 +40,7 @@ require_once WEE_CORE_PATH . 'includes/Options/Parity/Content.php';
 require_once WEE_CORE_PATH . 'includes/Options/Parity/Posts.php';
 require_once WEE_CORE_PATH . 'includes/Options/Parity/Lightbox.php';
 require_once WEE_CORE_PATH . 'includes/Options/Parity/Gallery.php';
+require_once WEE_CORE_PATH . 'includes/Options/Parity/PortfolioMeta.php';
 require_once WEE_CORE_PATH . 'includes/Options/Parity/Map.php';
 require_once WEE_CORE_PATH . 'includes/Options/Parity/FormsX.php';
 require_once WEE_CORE_PATH . 'includes/Options/Parity/SearchX.php';
@@ -63,9 +64,13 @@ require_once WEE_CORE_PATH . 'includes/Options/Slider.php';
 require_once WEE_CORE_PATH . 'includes/Options/Captcha.php';
 require_once WEE_CORE_PATH . 'includes/Options/Contact.php';
 require_once WEE_CORE_PATH . 'includes/Options/Maintenance.php';
+require_once WEE_CORE_PATH . 'includes/Options/Abilities.php';
+require_once WEE_CORE_PATH . 'includes/Options/PageOptions.php';
 
 \WeeCore\Options\Output::hooks();
 \WeeCore\Options\Page::hooks();
 \WeeCore\Options\Transfer::boot();
 \WeeCore\Options\Features::hooks();
 \WeeCore\Options\Contact::hooks();
+\WeeCore\Options\Abilities::hooks();
+\WeeCore\Options\PageOptions::hooks();

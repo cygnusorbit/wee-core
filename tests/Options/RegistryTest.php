@@ -20,7 +20,7 @@ class RegistryTest extends WP_UnitTestCase {
 			array(
 				'layout', 'responsive', 'colors',
 				'header', 'menu', 'logo', 'titlebar', 'breadcrumbs', 'sliding', 'footer', 'background', 'typography',
-				'blog', 'portfolio', 'social', 'slideshows', 'elastic', 'lightbox', 'forms', 'contact', 'search', 'privacy', 'extras',
+				'blog', 'portfolio', 'social', 'slideshows', 'elastic', 'lightbox', 'forms', 'contact', 'search', 'genericpages', 'privacy', 'extras',
 				'advanced', 'maintenance', 'authpages', 'performance', 'customcss', 'builder', 'importexport',
 			),
 			array_keys( Registry::sections() )

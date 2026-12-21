@@ -55,6 +55,9 @@ class OutputTest extends WP_UnitTestCase {
 	}
 
 	public function test_typography_only_sets_what_was_chosen(): void {
+		// Generic Pages styles plain pages with the site's font tokens on purpose, so switch it off to test typography alone.
+		Store::save_all( array( 'genericpages' => array( 'apply' => '0' ) ) );
+
 		$css = Output::css();
 		$this->assertStringNotContainsString( 'font-family', $css, 'theme default fonts print no font-family' );
 

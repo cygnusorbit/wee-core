@@ -19,6 +19,8 @@ return array(
 		'scale' => __( 'Size Scale', 'wee-core' ),
 	),
 	'assign' => array(
+		'mono_font_custom' => 'global',
+		'accent_font_custom' => 'global',
 		'set_headings_family' => 'global',
 		'set_headings_weight' => 'global',
 		'set_headings_size' => 'global',

@@ -6,7 +6,7 @@
 	'use strict';
 
 	var lb = (window.weelloowOpts || {}).lightbox;
-	if (!lb || !lb.v3 || !lb.selector) { return; }
+	if (!lb || !lb.v3 || !lb.selector || (document.body && document.body.classList.contains('wee-canvas-body'))) { return; }
 
 	function ready(fn) {
 		if (document.readyState !== 'loading') { fn(); } else { document.addEventListener('DOMContentLoaded', fn); }
@@ -242,8 +242,11 @@
 				img.alt = it.alt || '';
 				if (img.complete) { spin.hidden = true; }
 			}
-			capT.textContent = lb.title ? (it.title || '') : '';
-			capD.textContent = lb.caption ? (it.caption || '') : '';
+			var tx = it.text && it.text !== 'inherit' ? it.text : '';
+			var showT = tx ? (tx === 'titles' || tx === 'title_and_caption') : lb.title;
+			var showC = tx ? (tx === 'captions' || tx === 'title_and_caption') : lb.caption;
+			capT.textContent = showT ? (it.title || '') : '';
+			capD.textContent = showC ? (it.caption || '') : '';
 			capT.hidden = !capT.textContent;
 			capD.hidden = !capD.textContent;
 			cap.hidden = capT.hidden && capD.hidden;
@@ -389,6 +392,7 @@
 				title: im.getAttribute('data-title') || im.title || (a && a.title) || '',
 				caption: textOf(fc) || im.getAttribute('data-caption') || im.alt || '',
 				gid: gid,
+				text: (im.closest('[data-lb-text]') || { getAttribute: function () { return ''; } }).getAttribute('data-lb-text') || '',
 				el: im
 			};
 		}

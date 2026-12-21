@@ -31,25 +31,38 @@ return array(
 				array(
 					'labels'       => array(
 						'name'          => __( 'Portfolio', 'wee-core' ),
-						'singular_name' => __( 'Portfolio item', 'wee-core' ),
-						'add_new_item'  => __( 'Add new portfolio item', 'wee-core' ),
+						'singular_name' => __( 'Portfolio Post', 'wee-core' ),
+						'menu_name'     => __( 'Portfolio', 'wee-core' ),
+						'all_items'     => __( 'Portfolio', 'wee-core' ),
+						'add_new'       => __( 'Add New Portfolio Post', 'wee-core' ),
+						'edit_item'     => __( 'Edit Portfolio Post', 'wee-core' ),
+						'view_item'     => __( 'View Portfolio Post', 'wee-core' ),
+						'search_items'  => __( 'Search Portfolio', 'wee-core' ),
+						'not_found'     => __( 'No portfolio posts found.', 'wee-core' ),
+						'add_new_item'  => __( 'Add New Portfolio Post', 'wee-core' ),
 					),
 					'public'       => true,
 					'has_archive'  => true,
 					'show_in_rest' => true,
 					'menu_icon'    => 'dashicons-portfolio',
-					'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'revisions' ),
+					'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'author', 'comments', 'page-attributes', 'revisions' ),
 					'rewrite'      => array( 'slug' => $slug, 'with_front' => ! isset( $v['with_front'] ) || '1' === $v['with_front'] ),
 				)
 			);
+
+			\WeeCore\Options\Parity\PortfolioMeta::boot();
 
 			if ( '1' === $v['category'] ) {
 				register_taxonomy(
 					'weelloow_portfolio_cat',
 					'weelloow_portfolio',
 					array(
-						'labels'       => array( 'name' => __( 'Portfolio categories', 'wee-core' ) ),
+						'labels'       => array(
+							'name'          => __( 'Portfolio Categories', 'wee-core' ),
+							'singular_name' => __( 'Portfolio Category', 'wee-core' ),
+						),
 						'hierarchical' => true,
+						'show_admin_column' => true,
 						'public'       => true,
 						'show_in_rest' => true,
 						'rewrite'      => array( 'slug' => $slug . '-category' ),
@@ -57,10 +70,33 @@ return array(
 				);
 			}
 
+			// Avada also has Portfolio Skills and Portfolio Tags (patch 381).
+			foreach ( array(
+				'weelloow_portfolio_skill' => array( __( 'Portfolio Skills', 'wee-core' ), __( 'Portfolio Skill', 'wee-core' ), true, '-skills' ),
+				'weelloow_portfolio_tag'   => array( __( 'Portfolio Tags', 'wee-core' ), __( 'Portfolio Tag', 'wee-core' ), false, '-tags' ),
+			) as $weeo_tax => $weeo_t ) {
+				register_taxonomy(
+					$weeo_tax,
+					'weelloow_portfolio',
+					array(
+						'labels'            => array(
+							'name'          => $weeo_t[0],
+							'singular_name' => $weeo_t[1],
+							'menu_name'     => $weeo_t[0],
+						),
+						'hierarchical'      => $weeo_t[2],
+						'public'            => true,
+						'show_in_rest'      => true,
+						'show_admin_column' => true,
+						'rewrite'           => array( 'slug' => $slug . $weeo_t[3] ),
+					)
+				);
+			}
+
 			add_action(
 				'pre_get_posts',
 				static function ( $query ) use ( $v ): void {
-					if ( $query instanceof WP_Query && $query->is_main_query() && ! is_admin() && ( $query->is_post_type_archive( 'weelloow_portfolio' ) || $query->is_tax( 'weelloow_portfolio_cat' ) ) ) {
+					if ( $query instanceof WP_Query && $query->is_main_query() && ! is_admin() && ( $query->is_post_type_archive( 'weelloow_portfolio' ) || $query->is_tax( array( 'weelloow_portfolio_cat', 'weelloow_portfolio_skill', 'weelloow_portfolio_tag' ) ) ) ) {
 						if ( 0 !== (int) $v['per_page'] ) {
 							$query->set( 'posts_per_page', (int) $v['per_page'] );
 						}
@@ -73,7 +109,7 @@ return array(
 		add_action(
 			'init',
 			static function () use ( $slug, $v ): void {
-				$key = $slug . '|' . $v['category'];
+				$key = $slug . '|' . $v['category'] . '|st'; // + skills and tags (patch 381).
 
 				if ( get_option( 'weelloow_portfolio_rewrite' ) !== $key ) {
 					update_option( 'weelloow_portfolio_rewrite', $key, false );

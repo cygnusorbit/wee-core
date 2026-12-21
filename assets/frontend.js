@@ -522,6 +522,42 @@
 			}
 		})();
 
+		/* smooth scrolling (patch 342): wheel easing; no library. */
+		(function () {
+			var lo = opts.layout || {};
+			if (!lo.smoothScroll || window.parent !== window) { return; }
+			var mq = function (q) { return window.matchMedia && window.matchMedia(q).matches; };
+			if (mq('(prefers-reduced-motion: reduce)') || mq('(hover: none)') || /wee-editor|wp-admin/.test(document.body.className)) { return; }
+			var ease = Math.min(0.3, Math.max(0.04, parseFloat(lo.smoothEase) || 0.1));
+			var root = document.documentElement;
+			var target = window.pageYOffset, cur = target, raf = 0;
+			root.style.scrollBehavior = 'auto';
+			var max = function () { return Math.max(0, root.scrollHeight - window.innerHeight); };
+			var scrollable = function (el, dy) {
+				for (; el && el !== document.body && el !== root; el = el.parentElement) {
+					var s = window.getComputedStyle(el);
+					if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+						if ((dy < 0 && el.scrollTop > 0) || (dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1)) { return true; }
+					}
+				}
+				return false;
+			};
+			var tick = function () {
+				cur += (target - cur) * ease;
+				if (Math.abs(target - cur) < 0.5) { cur = target; raf = 0; window.scrollTo(0, cur); return; }
+				window.scrollTo(0, cur);
+				raf = window.requestAnimationFrame(tick);
+			};
+			window.addEventListener('wheel', function (e) {
+				if (e.ctrlKey || e.defaultPrevented || e.deltaY === 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY) || scrollable(e.target, e.deltaY)) { return; }
+				e.preventDefault();
+				var dy = e.deltaMode === 1 ? e.deltaY * 32 : (e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY);
+				target = Math.min(max(), Math.max(0, (raf ? target : window.pageYOffset) + dy));
+				if (!raf) { cur = window.pageYOffset; raf = window.requestAnimationFrame(tick); }
+			}, { passive: false });
+			window.addEventListener('scroll', function () { if (!raf) { target = cur = window.pageYOffset; } }, { passive: true });
+		})();
+
 		/* avada parity: extras (patch 285) - ToTop, related carousel, rollover zoom, views and visitors. */
 		(function () {
 			var ex = opts.extras || {};

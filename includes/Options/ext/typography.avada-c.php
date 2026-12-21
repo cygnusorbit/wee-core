@@ -87,11 +87,11 @@ return array(
 			__( 'Typography Sets', 'wee-core' ),
 			'global',
 			array(
-				'headings' => array( __( 'Headings', 'wee-core' ), array( 'family' => 'set_headings_family', 'variant' => 'set_headings_weight', 'size' => 'set_headings_size', 'line_height' => 'set_headings_line_height', 'spacing' => 'set_headings_spacing', 'transform' => 'set_headings_case' ) ),
-				'subheadings' => array( __( 'Subheadings', 'wee-core' ), array( 'family' => 'set_subheadings_family', 'variant' => 'set_subheadings_weight', 'size' => 'set_subheadings_size', 'line_height' => 'set_subheadings_line_height', 'spacing' => 'set_subheadings_spacing', 'transform' => 'set_subheadings_case' ) ),
-				'lead' => array( __( 'Lead', 'wee-core' ), array( 'family' => 'set_lead_family', 'variant' => 'set_lead_weight', 'size' => 'set_lead_size', 'line_height' => 'set_lead_line_height', 'spacing' => 'set_lead_spacing', 'transform' => 'set_lead_case' ) ),
-				'body' => array( __( 'Body', 'wee-core' ), array( 'family' => 'set_body_family', 'variant' => 'set_body_weight', 'size' => 'set_body_size', 'line_height' => 'set_body_line_height', 'spacing' => 'set_body_spacing', 'transform' => 'set_body_case' ) ),
-				'small' => array( __( 'Small', 'wee-core' ), array( 'family' => 'set_small_family', 'variant' => 'set_small_weight', 'size' => 'set_small_size', 'line_height' => 'set_small_line_height', 'spacing' => 'set_small_spacing', 'transform' => 'set_small_case' ) ),
+				'headings' => array( __( 'Headings', 'wee-core' ), array( 'family' => 'set_headings_family', 'backup' => 'set_headings_backup', 'variant' => 'set_headings_weight', 'size' => 'set_headings_size', 'line_height' => 'set_headings_line_height', 'spacing' => 'set_headings_spacing', 'transform' => 'set_headings_case' ) ),
+				'subheadings' => array( __( 'Subheadings', 'wee-core' ), array( 'family' => 'set_subheadings_family', 'backup' => 'set_subheadings_backup', 'variant' => 'set_subheadings_weight', 'size' => 'set_subheadings_size', 'line_height' => 'set_subheadings_line_height', 'spacing' => 'set_subheadings_spacing', 'transform' => 'set_subheadings_case' ) ),
+				'lead' => array( __( 'Lead', 'wee-core' ), array( 'family' => 'set_lead_family', 'backup' => 'set_lead_backup', 'variant' => 'set_lead_weight', 'size' => 'set_lead_size', 'line_height' => 'set_lead_line_height', 'spacing' => 'set_lead_spacing', 'transform' => 'set_lead_case' ) ),
+				'body' => array( __( 'Body', 'wee-core' ), array( 'family' => 'set_body_family', 'backup' => 'set_body_backup', 'variant' => 'set_body_weight', 'size' => 'set_body_size', 'line_height' => 'set_body_line_height', 'spacing' => 'set_body_spacing', 'transform' => 'set_body_case' ) ),
+				'small' => array( __( 'Small', 'wee-core' ), array( 'family' => 'set_small_family', 'backup' => 'set_small_backup', 'variant' => 'set_small_weight', 'size' => 'set_small_size', 'line_height' => 'set_small_line_height', 'spacing' => 'set_small_spacing', 'transform' => 'set_small_case' ) ),
 			)
 		),
 		'body_typo'         => F::typo( __( 'Body Typography', 'wee-core' ), 'body', array( 'family' => 'body_font_custom', 'variant' => 'body_weight', 'size' => 'body_size', 'line_height' => 'body_line_height', 'spacing' => 'body_spacing', 'color' => 'body_color' ) ),

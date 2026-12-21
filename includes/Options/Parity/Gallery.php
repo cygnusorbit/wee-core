@@ -82,49 +82,57 @@ final class Gallery {
 		}
 
 		foreach ( self::TYPES as $type ) {
-			if ( post_type_exists( $type ) ) {
-				add_meta_box( 'weelloow-featured-images', __( 'Featured Images', 'wee-core' ), array( self::class, 'render' ), $type, 'side', 'low' );
+			if ( ! post_type_exists( $type ) ) {
+				continue;
+			}
+
+			// One small box per extra image, like Avada and WordPress' own Featured image box.
+			for ( $i = 2; $i <= self::count(); $i++ ) {
+				/* translators: %d: image number */
+				add_meta_box( 'weelloow-featured-image-' . $i, sprintf( __( 'Featured image %d', 'wee-core' ), $i ), array( self::class, 'render' ), $type, 'side', 'low', array( 'n' => $i ) );
 			}
 		}
 	}
 
-	/** @param \WP_Post $post Post. */
-	public static function render( $post ): void {
+	/**
+	 * @param \WP_Post             $post Post.
+	 * @param array<string,mixed>  $box  Meta box args.
+	 */
+	public static function render( $post, $box = array() ): void {
+		$i   = (int) ( $box['args']['n'] ?? 2 );
+		$id  = (int) get_post_meta( $post->ID, self::META . $i, true );
+		$src = $id > 0 ? (string) wp_get_attachment_image_url( $id, 'medium' ) : '';
+
 		wp_enqueue_media();
-		wp_nonce_field( 'weelloow_featured', 'weelloow_featured_nonce' );
-		echo '<p class="description">' . esc_html__( 'Image 1 is the featured image. Add more to show a slideshow on the single post.', 'wee-core' ) . '</p><div class="weelloow-fimgs">';
-
-		for ( $i = 2; $i <= self::count(); $i++ ) {
-			$id  = (int) get_post_meta( $post->ID, self::META . $i, true );
-			$src = $id > 0 ? (string) wp_get_attachment_image_url( $id, 'thumbnail' ) : '';
-			/* translators: %d: image number */
-			$label = sprintf( __( 'Featured image %d', 'wee-core' ), $i );
-			echo '<div class="weelloow-fimg" style="margin:0 0 10px"><strong style="display:block;margin:0 0 4px">' . esc_html( $label ) . '</strong>'
-				. '<input type="hidden" name="weelloow_featured[' . (int) $i . ']" value="' . ( $id > 0 ? (int) $id : '' ) . '">'
-				. '<img src="' . esc_url( $src ) . '" alt="" style="display:' . ( '' === $src ? 'none' : 'block' ) . ';max-width:100%;height:auto;margin:0 0 6px">'
-				. '<button type="button" class="button weelloow-fimg__set">' . esc_html__( 'Set image', 'wee-core' ) . '</button> '
-				. '<button type="button" class="button-link-delete weelloow-fimg__rm"' . ( $id > 0 ? '' : ' hidden' ) . '>' . esc_html__( 'Remove', 'wee-core' ) . '</button></div>';
-		}
-
-		echo '</div>';
+		wp_nonce_field( 'weelloow_featured', 'weelloow_featured_nonce_' . $i, false );
+		echo '<div class="weelloow-fimg" data-n="' . (int) $i . '"><input type="hidden" name="weelloow_featured[' . (int) $i . ']" value="' . ( $id > 0 ? (int) $id : '' ) . '">'
+			. '<p class="hide-if-no-js"><a href="#" class="weelloow-fimg__set">' . ( '' === $src ? '' : '<img src="' . esc_url( $src ) . '" alt="" style="max-width:100%;height:auto;display:block">' ) . '<span class="weelloow-fimg__txt"' . ( '' === $src ? '' : ' hidden' ) . '>' . esc_html( sprintf( /* translators: %d: image number */ __( 'Set featured image %d', 'wee-core' ), $i ) ) . '</span></a></p>'
+			. '<p class="hide-if-no-js howto"' . ( '' === $src ? ' hidden' : '' ) . '>' . esc_html__( 'Click the image to edit or update', 'wee-core' ) . '</p>'
+			. '<p class="hide-if-no-js"><a href="#" class="weelloow-fimg__rm"' . ( '' === $src ? ' hidden' : '' ) . '>' . esc_html( sprintf( /* translators: %d: image number */ __( 'Remove featured image %d', 'wee-core' ), $i ) ) . '</a></p></div>';
 		?>
 		<script>
 		(function () {
-			document.querySelectorAll('.weelloow-fimg').forEach(function (row) {
-				var input = row.querySelector('input'), img = row.querySelector('img'), rm = row.querySelector('.weelloow-fimg__rm');
-				row.querySelector('.weelloow-fimg__set').addEventListener('click', function () {
-					if (!window.wp || !wp.media) { return; }
-					var frame = wp.media({ multiple: false, library: { type: ['image', 'video'] } });
-					frame.on('select', function () {
-						var a = frame.state().get('selection').first().toJSON();
-						input.value = a.id;
-						img.src = (a.sizes && a.sizes.thumbnail ? a.sizes.thumbnail.url : (a.icon || a.url));
-						img.style.display = 'block';
-						rm.hidden = false;
-					});
-					frame.open();
+			var row = document.querySelector('#weelloow-featured-image-<?php echo (int) $i; ?> .weelloow-fimg');
+			if (!row) { return; }
+			var input = row.querySelector('input'), set = row.querySelector('.weelloow-fimg__set'), txt = row.querySelector('.weelloow-fimg__txt'), rm = row.querySelector('.weelloow-fimg__rm'), howto = row.querySelector('.howto');
+			set.addEventListener('click', function (e) {
+				e.preventDefault();
+				if (!window.wp || !wp.media) { return; }
+				var frame = wp.media({ multiple: false, library: { type: ['image', 'video'] } });
+				frame.on('select', function () {
+					var a = frame.state().get('selection').first().toJSON();
+					input.value = a.id;
+					var url = a.sizes && a.sizes.medium ? a.sizes.medium.url : (a.icon || a.url);
+					set.innerHTML = '<img src="' + url + '" alt="" style="max-width:100%;height:auto;display:block">';
+					rm.hidden = false; howto.hidden = false;
 				});
-				rm.addEventListener('click', function () { input.value = ''; img.style.display = 'none'; rm.hidden = true; });
+				frame.open();
+			});
+			rm.addEventListener('click', function (e) {
+				e.preventDefault();
+				input.value = '';
+				set.innerHTML = '<span class="weelloow-fimg__txt">' + <?php echo wp_json_encode( sprintf( __( 'Set featured image %d', 'wee-core' ), $i ) ); ?> + '</span>';
+				rm.hidden = true; howto.hidden = true;
 			});
 		})();
 		</script>
@@ -136,7 +144,16 @@ final class Gallery {
 	 * @param \WP_Post $post    Post.
 	 */
 	public static function save( $post_id, $post ): void {
-		if ( ! isset( $_POST['weelloow_featured_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['weelloow_featured_nonce'] ) ), 'weelloow_featured' ) ) {
+		$ok = false;
+
+		for ( $n = 2; $n <= self::count(); $n++ ) {
+			if ( isset( $_POST[ 'weelloow_featured_nonce_' . $n ] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ 'weelloow_featured_nonce_' . $n ] ) ), 'weelloow_featured' ) ) {
+				$ok = true;
+				break;
+			}
+		}
+
+		if ( ! $ok ) {
 			return;
 		}
 

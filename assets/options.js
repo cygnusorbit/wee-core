@@ -573,7 +573,7 @@
 /* avada-typo v1: build Avada typography boxes from their part fields (parts stay separate saved fields). */
 (function () {
 	'use strict';
-	var ORDER = ['family', 'variant', 'size', 'line_height', 'spacing', 'margin_top', 'margin_bottom', 'transform', 'color'];
+	var ORDER = ['family', 'backup', 'variant', 'size', 'line_height', 'spacing', 'margin_top', 'margin_bottom', 'transform', 'color'];
 	var HALF = { margin_top: 1, margin_bottom: 1 };
 	var THIRD = { size: 1, line_height: 1, spacing: 1 };
 	document.querySelectorAll('.weeo-typo[data-parts]').forEach(function (box) {
@@ -601,7 +601,7 @@
 			row.parentNode.removeChild(row);
 			inputs[role] = el;
 		});
-		var PROP = { family: 'fontFamily', variant: 'fontWeight', size: 'fontSize', line_height: 'lineHeight', spacing: 'letterSpacing', transform: 'textTransform', color: 'color', margin_top: '', margin_bottom: '' };
+		var PROP = { family: 'fontFamily', backup: '', variant: 'fontWeight', size: 'fontSize', line_height: 'lineHeight', spacing: 'letterSpacing', transform: 'textTransform', color: 'color', margin_top: '', margin_bottom: '' };
 		function paint() {
 			Object.keys(inputs).forEach(function (role) {
 				var v = inputs[role].value || '';
@@ -904,6 +904,9 @@
 					f = el('button', { type: 'button', 'class': 'wee-switch', role: 'switch', 'aria-checked': v === '1' ? 'true' : 'false', 'aria-label': c.l, 'data-k': c.k });
 					f.appendChild(el('span', { 'class': 'wee-switch__thumb' }));
 					f.addEventListener('click', function () { f.setAttribute('aria-checked', f.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); label(it); save(); });
+				} else if (c.t === 'font') { /* wee-patch-431 */
+					f = el('input', { type: 'text', 'data-k': c.k, 'class': 'weeo-fontpick', autocomplete: 'off', spellcheck: 'false', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false' });
+					f.value = v;
 				} else {
 					f = el('input', { type: 'text', 'data-k': c.k });
 					f.value = v;
@@ -982,4 +985,122 @@
 			copyText(box.querySelector('[data-weeo-ie-out="' + which + '"]'), btn);
 		});
 	});
+})();
+
+/* wee-patch-431: font picker (Standard / Custom / Google) for font fields and font columns of rows. */
+(function () {
+	'use strict';
+	var data = window.weeoFonts || { standard: [], custom: [], google: [] };
+	var list = null;
+	var current = null;
+	var active = -1;
+	var MAX = 80;
+	var LABELS = { standard: 'Standard Fonts', custom: 'Custom Fonts', google: 'Google Fonts' };
+
+	function ensure() {
+		if (list) { return list; }
+		list = document.createElement('div');
+		list.className = 'weeo-fontpick__list';
+		list.setAttribute('role', 'listbox');
+		list.hidden = true;
+		document.body.appendChild(list);
+		list.addEventListener('mousedown', function (e) {
+			var b = e.target.closest('[data-v]');
+			if (b) { e.preventDefault(); choose(b.getAttribute('data-v')); }
+		});
+		return list;
+	}
+	function items(q) {
+		var out = [];
+		var needle = q.toLowerCase().replace(/['"]/g, '');
+		['custom', 'standard', 'google'].forEach(function (g) {
+			var shown = 0;
+			(data[g] || []).forEach(function (name) {
+				if (shown >= MAX) { return; }
+				if (needle && name.toLowerCase().replace(/['"]/g, '').indexOf(needle) === -1) { return; }
+				shown++;
+				out.push({ g: g, v: name });
+			});
+		});
+		return out;
+	}
+	function render() {
+		if (!current) { return; }
+		var box = ensure();
+		var rows = items(current.value);
+		box.textContent = '';
+		var last = '';
+		rows.forEach(function (r, i) {
+			if (r.g !== last) {
+				var h = document.createElement('div');
+				h.className = 'weeo-fontpick__group';
+				h.textContent = LABELS[r.g];
+				box.appendChild(h);
+				last = r.g;
+			}
+			var b = document.createElement('div');
+			b.className = 'weeo-fontpick__item' + (i === active ? ' is-active' : '');
+			b.setAttribute('role', 'option');
+			b.setAttribute('data-v', r.v);
+			b.setAttribute('data-i', String(i));
+			b.textContent = r.v;
+			if (r.g === 'google') { b.style.fontFamily = 'inherit'; }
+			box.appendChild(b);
+		});
+		if (!rows.length) {
+			var n = document.createElement('div');
+			n.className = 'weeo-fontpick__group';
+			n.textContent = 'No match: the typed value is kept as a custom font stack.';
+			box.appendChild(n);
+		}
+		box.hidden = false;
+		var r2 = current.getBoundingClientRect();
+		box.style.left = (r2.left + window.pageXOffset) + 'px';
+		box.style.top = (r2.bottom + window.pageYOffset + 2) + 'px';
+		box.style.minWidth = Math.max(r2.width, 260) + 'px';
+		current.setAttribute('aria-expanded', 'true');
+	}
+	function close() {
+		if (list) { list.hidden = true; }
+		if (current) { current.setAttribute('aria-expanded', 'false'); }
+		current = null;
+		active = -1;
+	}
+	function choose(v) {
+		if (!current) { return; }
+		var el = current;
+		el.value = v;
+		close();
+		el.dispatchEvent(new Event('input', { bubbles: true }));
+		el.dispatchEvent(new Event('change', { bubbles: true }));
+	}
+	document.addEventListener('focusin', function (e) {
+		var t = e.target;
+		if (t && t.classList && t.classList.contains('weeo-fontpick')) { current = t; active = -1; render(); }
+	});
+	document.addEventListener('input', function (e) {
+		var t = e.target;
+		if (t && t === current) { active = -1; render(); }
+	});
+	document.addEventListener('keydown', function (e) {
+		if (!current || !list || list.hidden) { return; }
+		var opts = list.querySelectorAll('.weeo-fontpick__item');
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			e.preventDefault();
+			active = Math.max(0, Math.min(opts.length - 1, active + (e.key === 'ArrowDown' ? 1 : -1)));
+			[].forEach.call(opts, function (o, i) { o.classList.toggle('is-active', i === active); });
+			if (opts[active]) { opts[active].scrollIntoView({ block: 'nearest' }); }
+		} else if (e.key === 'Enter' && active >= 0 && opts[active]) {
+			e.preventDefault();
+			choose(opts[active].getAttribute('data-v'));
+		} else if (e.key === 'Escape') {
+			close();
+		} else if (e.key === 'Tab') {
+			close();
+		}
+	});
+	document.addEventListener('mousedown', function (e) {
+		if (current && e.target !== current && !(list && list.contains(e.target))) { close(); }
+	});
+	window.addEventListener('resize', close);
 })();

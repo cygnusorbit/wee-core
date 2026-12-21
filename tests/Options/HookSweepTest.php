@@ -409,6 +409,9 @@ class HookSweepTest extends WP_UnitTestCase {
 		// Request-time toggles that need a real visit; ViewCountTest and the Maintenance test cover them.
 		$dead = array_values( array_diff( $dead, array( 'extras.pv_skip_bots', 'extras.pv_unique', 'extras.vis_hash', 'extras.vis_live', 'extras.rel_autoplay', 'extras.rel_nav', 'extras.rel_swipe', 'advanced.deps_on', 'advanced.code_encoding', 'advanced.mega_legacy', 'advanced.studio_on', 'advanced.rev_styles', 'advanced.pt_offcanvas', 'advanced.rich_faq', 'performance.gzip', 'performance.persist_cache', 'performance.mq_async', 'performance.critical_on' ) ) );
 
+		// DarkColorsTest covers the dark colour switches (their values are empty by default, so the sweep sees no change).
+		$dead = array_values( array_diff( $dead, array( 'colors.dark_primary_on', 'colors.dark_secondary_on', 'colors.dark_accent_on', 'colors.dark_light_on', 'colors.dark_text_on', 'colors.dark_background_on', 'colors.dark_surface_on', 'colors.dark_muted_on', 'colors.dark_line_on' ) ) );
+
 		// BootHooksTest covers these: the hooks booted with the default options stay during the sweep.
 		$dead = array_values( array_diff( $dead, array( 'advanced.yt_api', 'advanced.vimeo_api', 'performance.js_compiler', 'builder.openstreetmap_retina_tiles' ) ) );
 

@@ -221,3 +221,10 @@
 .weeo-ie__buttons .button{margin:0 6px 6px 0}.weeo-ie__box{margin:8px 0}.weeo-ie textarea{min-height:0}
 .weeo-ie textarea[rows="2"]{min-height:56px}.weeo-ie textarea[readonly]{background:#f6f7f7}
 .weeo-ie__warn{color:#b32d2e;font-weight:600;margin-left:6px}.weeo-ie__file{position:relative;cursor:pointer}
+
+/* wee-patch-431: font picker */
+.weeo-fontpick__list{position:absolute;z-index:100000;max-height:320px;overflow:auto;background:#fff;border:1px solid #c3c4c7;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px 0;-webkit-box-sizing:border-box;box-sizing:border-box}
+.weeo-fontpick__list[hidden]{display:none}
+.weeo-fontpick__group{padding:6px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#646970}
+.weeo-fontpick__item{padding:6px 12px;font-size:13px;line-height:1.35;cursor:pointer;color:#1d2327}
+.weeo-fontpick__item:hover,.weeo-fontpick__item.is-active{background:#198fd9;color:#fff}

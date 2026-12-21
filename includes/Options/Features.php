@@ -149,5 +149,53 @@ final class Features {
 			)
 		);
 		wp_add_inline_script( 'weelloow-frontend', 'window.weelloowOpts=' . wp_json_encode( self::js_options() ) . ';', 'before' );
+		self::intro();
+	}
+
+	/** Intro loader (patch 344): CSS-only overlay that removes itself; see Options > Layout. */
+	public static function intro(): void {
+		if ( is_admin() || is_customize_preview() ) {
+			return;
+		}
+
+		if ( class_exists( '\\WeeBuilder\\Extras\\Settings' ) ) {
+			$x    = \WeeBuilder\Extras\Settings::get();
+			$on   = true === $x['intro_loader'];
+			$ms   = (int) $x['intro_ms'];
+			$text = trim( (string) $x['intro_text'] );
+			$once = true === $x['intro_once'];
+			$fg   = (string) $x['intro_color'];
+			$bg   = (string) $x['intro_bg'];
+		} else {
+			$fg   = '';
+			$bg   = '';
+			$raw  = Store::get( 'layout', 'intro_ms' );
+			$on   = '1' === Store::get( 'layout', 'intro_loader' );
+			$ms   = '' === $raw ? 1200 : max( 300, min( 4000, (int) $raw ) );
+			$text = trim( Store::get( 'layout', 'intro_text' ) );
+			$once = '1' === Store::get( 'layout', 'intro_once' ) || '' === Store::get( 'layout', 'intro_once' );
+		}
+
+		if ( ! $on ) {
+			return;
+		}
+
+		$text  = '' === $text ? get_bloginfo( 'name' ) : $text;
+		$css   = '#wee-intro{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:' . ( '' !== $bg ? $bg : 'var(--wee-color-bg,#121316)' ) . ';color:' . ( '' !== $fg ? $fg : 'var(--wee-color-text,#f2f1ee)' ) . ';font:600 clamp(28px,6vw,72px)/1 var(--wee-font-heading,inherit);letter-spacing:-.03em;animation:wee-intro-out .5s ease ' . ( $ms / 1000 ) . 's forwards}'
+			. '#wee-intro span{display:inline-block;opacity:0;transform:translateY(14px);animation:wee-intro-in .6s cubic-bezier(.2,.7,.2,1) .1s forwards}'
+			. '@keyframes wee-intro-in{to{opacity:1;transform:none}}@keyframes wee-intro-out{to{opacity:0;visibility:hidden;pointer-events:none}}'
+			. '@media (prefers-reduced-motion:reduce){#wee-intro{display:none}}';
+		wp_register_style( 'weelloow-intro', false, array(), WEE_CORE_VERSION );
+		wp_enqueue_style( 'weelloow-intro' );
+		wp_add_inline_style( 'weelloow-intro', $css );
+
+		add_action(
+			'wp_body_open',
+			static function () use ( $text, $once ): void {
+				$js = $once ? '<script>try{if(sessionStorage.getItem("weeIntro")){document.getElementById("wee-intro").remove()}else{sessionStorage.setItem("weeIntro","1")}}catch(e){}</script>' : '';
+				echo '<div id="wee-intro" role="presentation" aria-hidden="true"><span>' . esc_html( $text ) . '</span></div>' . $js; // phpcs:ignore WordPress.Security.EscapeOutput
+			},
+			1
+		);
 	}
 }

@@ -76,7 +76,7 @@ final class Registry {
 		),
 	);
 
-	public const BUILT_IN = array( 'layout', 'responsive', 'colors', 'typography', 'header', 'menu', 'logo', 'titlebar', 'breadcrumbs', 'sliding', 'footer', 'background', 'blog', 'portfolio', 'social', 'slideshows', 'lightbox', 'forms', 'contact', 'search', 'privacy', 'extras', 'advanced', 'maintenance', 'authpages', 'performance', 'customcss', 'builder', 'importexport' );
+	public const BUILT_IN = array( 'layout', 'responsive', 'colors', 'typography', 'header', 'menu', 'logo', 'titlebar', 'breadcrumbs', 'sliding', 'footer', 'background', 'blog', 'portfolio', 'social', 'slideshows', 'lightbox', 'forms', 'contact', 'search', 'genericpages', 'privacy', 'extras', 'advanced', 'maintenance', 'authpages', 'performance', 'customcss', 'builder', 'importexport' );
 
 	/** Include a section file in its own scope so its variables cannot touch ours. */
 	private static function load( string $file ) {

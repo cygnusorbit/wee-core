@@ -9,12 +9,57 @@ use WeeCore\Options\F;
 
 defined( 'ABSPATH' ) || exit;
 
+// Dark values (patch 405): a slide switch per colour, and the colour it switches on.
+$weelloow_dark_assign = array();
+$weelloow_dark_fields = array();
+$weelloow_dark_saved  = array();
+
+if ( class_exists( '\\WeeBuilder\\Style\\GlobalStyles' ) ) {
+	foreach ( (array) ( \WeeBuilder\Style\GlobalStyles::get()['colors'] ?? array() ) as $weelloow_item ) {
+		if ( is_array( $weelloow_item ) && isset( $weelloow_item['slug'], $weelloow_item['dark'] ) ) {
+			$weelloow_dark_saved[ (string) $weelloow_item['slug'] ] = (string) $weelloow_item['dark'];
+		}
+	}
+}
+
+foreach ( array(
+	'primary'    => __( 'Primary colour', 'wee-core' ),
+	'secondary'  => __( 'Secondary colour', 'wee-core' ),
+	'accent'     => __( 'Accent colour', 'wee-core' ),
+	'light'      => __( 'Light colour', 'wee-core' ),
+	'text'       => __( 'Text colour', 'wee-core' ),
+	'background' => __( 'Page background', 'wee-core' ),
+	'surface'    => __( 'Surface colour', 'wee-core' ),
+	'muted'      => __( 'Muted text colour', 'wee-core' ),
+	'line'       => __( 'Border colour', 'wee-core' ),
+) as $weelloow_id => $weelloow_label ) {
+	$weelloow_start = $weelloow_dark_saved[ 'background' === $weelloow_id ? 'bg' : $weelloow_id ] ?? '';
+	$weelloow_dark_assign[ 'dark_' . $weelloow_id . '_on' ] = 'dark';
+	$weelloow_dark_assign[ 'dark_' . $weelloow_id ]         = 'dark';
+	$weelloow_dark_fields[ 'dark_' . $weelloow_id . '_on' ] = array(
+		'type'    => 'toggle',
+		'group'   => 'dark',
+		/* translators: %s: colour name */
+		'label'   => sprintf( __( '%s has a dark value', 'wee-core' ), $weelloow_label ),
+		'default' => '' !== $weelloow_start ? '1' : '0',
+	);
+	$weelloow_dark_fields[ 'dark_' . $weelloow_id ]         = array(
+		'type'    => 'color',
+		'group'   => 'dark',
+		/* translators: %s: colour name */
+		'label'   => sprintf( __( '%s in dark mode', 'wee-core' ), $weelloow_label ),
+		'default' => $weelloow_start,
+		'depends' => array( 'dark_' . $weelloow_id . '_on' => '1' ),
+	);
+}
+
 
 return array(
 	'groups' => array(
 		'palette' => __( 'Color Palette', 'wee-core' ),
 		'global' => __( 'Global Colors', 'wee-core' ),
 		'ui' => __( 'Buttons and Forms', 'wee-core' ),
+		'dark' => __( 'Dark Mode Colors', 'wee-core' ),
 	),
 	'assign' => array(
 		'primary' => 'palette',
@@ -25,8 +70,8 @@ return array(
 		'heading' => 'global',
 		'link' => 'global',
 		'link_hover' => 'global',
-	),
-	'fields' => array(
+	) + $weelloow_dark_assign,
+	'fields' => $weelloow_dark_fields + array(
 		'border' => F::c( __( 'Border colour', 'wee-core' ), 'global', ':root', '--weelloow-color-border' ),
 		'hr' => F::c( __( 'Divider line colour', 'wee-core' ), 'global', 'hr,.wp-block-separator', 'border-color' ),
 		'quote' => F::c( __( 'Quote bar colour', 'wee-core' ), 'global', 'blockquote,.wp-block-quote', 'border-left-color' ),
