@@ -45,12 +45,19 @@ return array(
 					'has_archive'  => true,
 					'show_in_rest' => true,
 					'menu_icon'    => 'dashicons-portfolio',
-					'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'author', 'comments', 'page-attributes', 'revisions' ),
+					'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'author', 'comments', 'page-attributes', 'revisions', 'post-formats', 'custom-fields' ),
 					'rewrite'      => array( 'slug' => $slug, 'with_front' => ! isset( $v['with_front'] ) || '1' === $v['with_front'] ),
 				)
 			);
 
 			\WeeCore\Options\Parity\PortfolioMeta::boot();
+
+			// Format box on projects and posts, with the same seven formats as Avada.
+			if ( ! current_theme_supports( 'post-formats' ) ) {
+				add_theme_support( 'post-formats', array( 'gallery', 'link', 'image', 'quote', 'video', 'audio', 'chat' ) );
+			}
+
+			register_taxonomy_for_object_type( 'post_format', 'weelloow_portfolio' );
 
 			if ( '1' === $v['category'] ) {
 				register_taxonomy(

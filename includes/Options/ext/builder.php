@@ -53,6 +53,7 @@ return array(
 		'custom-cursor' => __( 'Custom cursor', 'wee-core' ),
 	),
 	'assign' => array(
+		'editor' => 'general',
 		'posts' => 'general',
 		'pages' => 'general',
 		'portfolio' => 'general',

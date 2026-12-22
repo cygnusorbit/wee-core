@@ -228,3 +228,19 @@
 .weeo-fontpick__group{padding:6px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#646970}
 .weeo-fontpick__item{padding:6px 12px;font-size:13px;line-height:1.35;cursor:pointer;color:#1d2327}
 .weeo-fontpick__item:hover,.weeo-fontpick__item.is-active{background:#198fd9;color:#fff}
+
+/* patch 974: Avada Options chrome */
+.weeo-bar .weeo-search{-webkit-box-flex:0;-webkit-flex:0 1 270px;flex:0 1 270px;width:270px;max-width:270px;height:31px;min-height:31px;margin-left:20px;border-radius:4px;line-height:19px}
+.weeo-nav__item{padding-top:9px;padding-bottom:9px}
+.weeo-bar--bottom{position:static;margin:24px -20px 0;border-top:1px solid #dedede;border-bottom:0;box-shadow:none;-webkit-box-pack:end;-webkit-justify-content:flex-end;justify-content:flex-end}
+@media (max-width:600px){.weeo-bar .weeo-search{margin-left:0;max-width:none}}
+
+/* patch 975: search box specificity */
+.wee-adm-screen .wrap .weeo-bar input.weeo-search{-webkit-box-flex:0;-webkit-flex:0 1 270px;flex:0 1 270px;width:270px;max-width:270px;height:31px;min-height:31px;margin-left:20px;border-radius:4px;line-height:19px}
+@media (max-width:600px){.wee-adm-screen .wrap .weeo-bar input.weeo-search{margin-left:0;max-width:none}}
+
+/* patch 976: options bar edges */
+.wee-adm-screen .wrap .weeo-bar:not(.weeo-bar--bottom){padding-right:109px}
+.wee-adm-screen .wrap .weeo-bar:not(.weeo-bar--bottom) input.weeo-search{margin-right:auto}
+.wee-adm-screen .wrap .weeo-bar--bottom{margin-right:-22px;padding-right:0}
+@media (max-width:600px){.wee-adm-screen .wrap .weeo-bar:not(.weeo-bar--bottom){padding-right:20px}.wee-adm-screen .wrap .weeo-bar--bottom{margin-right:-20px;padding-right:20px}}

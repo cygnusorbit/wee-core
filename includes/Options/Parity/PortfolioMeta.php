@@ -31,15 +31,16 @@ final class PortfolioMeta {
 			'pn_nav'       => array( 'select', __( 'Show Previous/Next Pagination', 'wee-core' ), $show ),
 			'image_width'  => array( 'select', __( 'Width (Content Columns for Featured Image)', 'wee-core' ), array( '' => $def, 'full' => __( 'Full Width', 'wee-core' ), 'half' => __( 'Half Width', 'wee-core' ) ) ),
 			'first_image'  => array( 'select', __( 'Show First Featured Image', 'wee-core' ), $yes ),
+			'dims'         => array( 'dims', __( 'Featured Image Dimensions', 'wee-core' ) ),
 			'video'        => array( 'video', __( 'Video Embed Code', 'wee-core' ) ),
 			'video_url'    => array( 'url', __( 'Video URL for Lightbox', 'wee-core' ) ),
-			'desc_title'   => array( 'select', __( 'Show Project Description Title', 'wee-core' ), $show ),
-			'details'      => array( 'select', __( 'Show Project Details', 'wee-core' ), $show ),
+			'desc_title'   => array( 'select', __( 'Show Project Description Title', 'wee-core' ), $yes ),
+			'details'      => array( 'select', __( 'Show Project Details', 'wee-core' ), $yes ),
 			'project_url'  => array( 'url', __( 'Project URL', 'wee-core' ) ),
 			'project_text' => array( 'text', __( 'Project URL Text', 'wee-core' ) ),
 			'copy_url'     => array( 'url', __( 'Copyright URL', 'wee-core' ) ),
 			'copy_text'    => array( 'text', __( 'Copyright URL Text', 'wee-core' ) ),
-			'icons'        => array( 'select', __( 'Image Rollover Icons', 'wee-core' ), array( '' => $def, 'linkzoom' => __( 'Link & Zoom', 'wee-core' ), 'link' => __( 'Link', 'wee-core' ), 'zoom' => __( 'Zoom', 'wee-core' ), 'none' => __( 'No Icons', 'wee-core' ) ) ),
+			'icons'        => array( 'select', __( 'Image Rollover Icons', 'wee-core' ), array( '' => $def, 'linkzoom' => __( 'Link + Zoom', 'wee-core' ), 'link' => __( 'Link', 'wee-core' ), 'zoom' => __( 'Zoom', 'wee-core' ), 'none' => __( 'No Icons', 'wee-core' ) ) ),
 			'link_url'     => array( 'url', __( 'Custom Link URL On Archives', 'wee-core' ) ),
 			'new_window'   => array( 'select', __( 'Open Portfolio Links In New Window', 'wee-core' ), $yes ),
 			'author'       => array( 'select', __( 'Show Author', 'wee-core' ), $show ),
@@ -83,6 +84,10 @@ final class PortfolioMeta {
 			return current_user_can( 'unfiltered_html' ) ? trim( $value ) : trim( wp_kses( $value, self::video_tags() ) );
 		}
 
+		if ( 'dims' === $type ) {
+			return \WeeCore\Options\PageOptions::clean( array( 'dims' ), $value );
+		}
+
 		if ( 'select' === $type ) {
 			return array_key_exists( $value, $choices ) ? $value : '';
 		}
@@ -104,7 +109,7 @@ final class PortfolioMeta {
 
 	public static function boot(): void {
 		self::register_meta();
-		add_action( 'add_meta_boxes_' . self::TYPE, array( self::class, 'box' ) );
+		add_action( 'wp_head', array( self::class, 'print_dims' ), 20 );
 		add_action( 'save_post_' . self::TYPE, array( self::class, 'save' ), 10, 2 );
 		add_filter( 'manage_' . self::TYPE . '_posts_columns', array( self::class, 'columns' ) );
 		add_action( 'manage_' . self::TYPE . '_posts_custom_column', array( self::class, 'column' ), 10, 2 );
@@ -135,40 +140,124 @@ final class PortfolioMeta {
 		}
 	}
 
-	public static function box(): void {
-		add_meta_box( 'weelloow-portfolio-options', __( 'Portfolio Options', 'wee-core' ), array( self::class, 'render' ), self::TYPE, 'normal', 'high' );
+	/**
+	 * Avada's help line under each option of the Portfolio tab.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function help(): array {
+		return array(
+			'pn_nav'       => __( 'Choose to show or hide the post navigation.', 'wee-core' ),
+			'image_width'  => __( 'Choose if the featured image is full or half width.', 'wee-core' ),
+			'first_image'  => __( 'Show the 1st featured image on single post pages.', 'wee-core' ),
+			'dims'         => __( 'In pixels or percentage, ex: 100% or 100px. Or Use "auto" for automatic resizing if you added either width or height.', 'wee-core' ),
+			'video'        => __( 'Insert Youtube or Vimeo embed code.', 'wee-core' ),
+			'video_url'    => __( 'Insert the video URL that will show in the lightbox. This can be a YouTube, Vimeo or a self-hosted video URL.', 'wee-core' ),
+			'desc_title'   => __( 'Choose to show or hide the project description title.', 'wee-core' ),
+			'details'      => __( 'Choose to show or hide the project details text.', 'wee-core' ),
+			'project_url'  => __( 'The URL the project text links to.', 'wee-core' ),
+			'project_text' => __( 'The custom project text that will link.', 'wee-core' ),
+			'copy_url'     => __( 'The URL the copyright text links to.', 'wee-core' ),
+			'copy_text'    => __( 'The custom copyright text that will link.', 'wee-core' ),
+			'icons'        => __( 'Choose which icons display on this post. Leave empty for default value of Link & Zoom.', 'wee-core' ),
+			'link_url'     => __( 'Link URL that will be used on archives either for the rollover link icon or on the image if rollover icons are disabled. Leave blank for post URL.', 'wee-core' ),
+			'new_window'   => __( 'Choose to open the single post page, project url and copyright url links in a new window.', 'wee-core' ),
+			'author'       => __( 'Choose to show or hide the author in the Project Details.', 'wee-core' ),
+			'share'        => __( 'Choose to show or hide the social share box.', 'wee-core' ),
+			'related'      => __( 'Choose to show or hide related projects on this post.', 'wee-core' ),
+			'comments'     => __( 'Choose to show or hide comments area.', 'wee-core' ),
+		);
 	}
 
-	/** @param \WP_Post $post Project. */
-	public static function render( $post ): void {
-		wp_nonce_field( self::NONCE, self::NONCE . '_field' );
-		echo '<table class="form-table" role="presentation"><tbody>';
+	/**
+	 * What a project does when its option says Default: the text of "Default currently set to ...".
+	 * Mirrors the fallbacks the single project page uses when the global option is not saved.
+	 */
+	public static function default_label( string $key ): string {
+		$all = \WeeCore\Options\Store::values();
+		$p   = isset( $all['portfolio'] ) ? $all['portfolio'] : array();
+		$yn  = static function ( string $k, bool $def ) use ( $p ): string {
+			return ( isset( $p[ $k ] ) ? '1' === (string) $p[ $k ] : $def ) ? __( 'Yes', 'wee-core' ) : __( 'No', 'wee-core' );
+		};
+		$sh  = static function ( string $k, bool $def ) use ( $p ): string {
+			return ( isset( $p[ $k ] ) ? '1' === (string) $p[ $k ] : $def ) ? __( 'Show', 'wee-core' ) : __( 'Hide', 'wee-core' );
+		};
 
-		foreach ( self::fields() as $key => $field ) {
-			$id    = 'weelloow-pf-' . $key;
-			$name  = 'weelloow_pf[' . $key . ']';
-			$value = self::get( (int) $post->ID, $key );
-
-			echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $field[1] ) . '</label></th><td>';
-
-			if ( 'select' === $field[0] ) {
-				echo '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '">';
-
-				foreach ( $field[2] as $choice => $label ) {
-					echo '<option value="' . esc_attr( (string) $choice ) . '"' . selected( $value, (string) $choice, false ) . '>' . esc_html( $label ) . '</option>';
-				}
-
-				echo '</select>';
-			} elseif ( 'video' === $field[0] ) {
-				echo '<textarea class="large-text code" rows="4" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '">' . esc_textarea( $value ) . '</textarea>';
-			} else {
-				echo '<input type="' . ( 'url' === $field[0] ? 'url' : 'text' ) . '" class="large-text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '">';
-			}
-
-			echo '</td></tr>';
+		switch ( $key ) {
+			case 'pn_nav':
+				return __( 'Show', 'wee-core' );
+			case 'image_width':
+				return isset( $p['image_width'] ) && 'half' === (string) $p['image_width'] ? __( 'Half Width', 'wee-core' ) : __( 'Full Width', 'wee-core' );
+			case 'first_image':
+			case 'desc_title':
+			case 'details':
+				return $yn( $key, true );
+			case 'new_window':
+				return $yn( 'new_window', false );
+			case 'author':
+				return $sh( 'show_author', false );
+			case 'share':
+				return $sh( 'show_share', true );
+			case 'related':
+				return $sh( 'show_related', true );
+			case 'comments':
+				return $sh( 'comments', true );
 		}
 
-		echo '</tbody></table>';
+		return '';
+	}
+
+	/**
+	 * The options as rows of the Portfolio tab in Page Options, drawn by the same controls as the other tabs.
+	 *
+	 * @return array<string,array<int,mixed>> "pf_<key>" => field definition of PageOptions.
+	 */
+	public static function tab_fields(): array {
+		$out  = array();
+		$help = self::help();
+
+		foreach ( self::fields() as $key => $field ) {
+			$desc = isset( $help[ $key ] ) ? $help[ $key ] : '';
+
+			if ( 'select' === $field[0] ) {
+				$out[ 'pf_' . $key ] = array( 'icons' === $key ? 'select' : 'btn', $field[1], $desc, $field[2], '' );
+			} elseif ( 'video' === $field[0] ) {
+				$out[ 'pf_' . $key ] = array( 'textarea', $field[1], $desc );
+			} elseif ( 'dims' === $field[0] ) {
+				$out[ 'pf_' . $key ] = array( 'dims', $field[1], $desc );
+			} else {
+				$out[ 'pf_' . $key ] = array( 'text', $field[1], $desc );
+			}
+		}
+
+		return $out;
+	}
+
+	/** The Portfolio tab of Page Options. The values still save through save() below, as post meta "_weelloow_pf_*". */
+	public static function panel( \WP_Post $post ): void {
+		wp_nonce_field( self::NONCE, self::NONCE . '_field', false );
+		$vals = array();
+
+		foreach ( array_keys( self::fields() ) as $key ) {
+			$vals[ 'pf_' . $key ] = self::get( (int) $post->ID, $key );
+		}
+
+		\WeeCore\Options\PageOptions::rows( self::tab_fields(), $vals );
+	}
+
+	/** Featured Image Dimensions of a project (width|height, checked on save) on its single page. */
+	public static function print_dims(): void {
+		if ( ! is_singular( self::TYPE ) ) {
+			return;
+		}
+
+		$d = explode( '|', self::get( (int) get_queried_object_id(), 'dims' ) . '|' );
+
+		if ( '' === $d[0] && '' === $d[1] ) {
+			return;
+		}
+
+		echo '<style id="weelloow-portfolio-dims">.weelloow-project__media img{' . ( '' !== $d[0] ? 'width:' . $d[0] . ';' : '' ) . ( '' !== $d[1] ? 'height:' . $d[1] . ';' : '' ) . "}</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both parts are validated on save.
 	}
 
 	/**

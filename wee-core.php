@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Wee-Core
  * Description:       Shared additions and core extras for the WeellooW family.
- * Version:           1.0.5
+ * Version:           1.0.6
  * Requires at least: 7.0
  * Requires PHP:      8.1
  * Author:            WeellooW
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WEE_CORE_VERSION', '1.0.5' );
+define( 'WEE_CORE_VERSION', '1.0.6' );
 define( 'WEE_CORE_FILE', __FILE__ );
 define( 'WEE_CORE_PATH', plugin_dir_path( __FILE__ ) );
 

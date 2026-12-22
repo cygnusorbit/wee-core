@@ -49,4 +49,16 @@ class PortfolioMetaTest extends WP_UnitTestCase {
 		$this->assertSame( array( 'cb', 'weelloow_image', 'title', 'taxonomy-weelloow_portfolio_skill', 'date', 'weelloow_order' ), array_keys( $cols ) );
 		$this->assertSame( 'Skills', $cols['taxonomy-weelloow_portfolio_skill'] );
 	}
+
+	public function test_tab_has_every_option_with_help_and_dims_are_checked(): void {
+		$tab = PortfolioMeta::tab_fields();
+
+		$this->assertSame( count( PortfolioMeta::fields() ), count( $tab ) );
+		$this->assertArrayHasKey( 'pf_dims', $tab );
+		$this->assertSame( 'btn', $tab['pf_pn_nav'][0] );
+		$this->assertSame( 'select', $tab['pf_icons'][0] );
+		$this->assertSame( '100%|auto', PortfolioMeta::clean( 'dims', '100%|auto' ) );
+		$this->assertSame( '', PortfolioMeta::clean( 'dims', 'x|<b>' ) );
+		$this->assertSame( 'Show', PortfolioMeta::default_label( 'pn_nav' ) );
+	}
 }

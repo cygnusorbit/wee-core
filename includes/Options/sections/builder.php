@@ -15,6 +15,15 @@ return array(
 	'icon'   => 'dashicons-layout',
 	'order'  => 185,
 	'fields' => array(
+		'editor'        => F::select(
+			__( 'Default editor', 'wee-core' ),
+			array(
+				'block'   => __( 'WordPress block editor', 'wee-core' ),
+				'classic' => __( 'Classic editor', 'wee-core' ),
+			),
+			'classic',
+			array( 'desc' => __( 'Choose the editor WordPress opens for posts and pages. Classic turns the block editor off everywhere, so Page Options and the Wee-Builder button sit in the classic screen. Ignored while the Classic Editor plugin is active.', 'wee-core' ) )
+		),
 		'posts'         => F::toggle( __( 'Build posts with Wee-Builder', 'wee-core' ), true ),
 		'pages'         => F::toggle( __( 'Build pages with Wee-Builder', 'wee-core' ), true ),
 		'portfolio'     => F::toggle( __( 'Build portfolio items with Wee-Builder', 'wee-core' ), true ),
@@ -30,6 +39,11 @@ return array(
 		'device_hiding' => F::toggle( __( 'Hide elements per device on the site', 'wee-core' ), true, array( 'desc' => __( 'Applies the "hide on desktop, tablet or mobile" setting using the breakpoints from Responsive.', 'wee-core' ) ) ),
 	),
 	'hooks'  => static function ( array $v ): void {
+		if ( 'classic' === $v['editor'] && ! class_exists( 'Classic_Editor' ) ) {
+			add_filter( 'use_block_editor_for_post', '__return_false', 100 );
+			add_filter( 'use_block_editor_for_post_type', '__return_false', 100 );
+		}
+
 		add_filter(
 			'wee_builder_supports_post',
 			static function ( $supports, $post ) use ( $v ) {

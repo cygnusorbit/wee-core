@@ -227,12 +227,13 @@ final class Page {
 			echo '</section>';
 		}
 
+		self::bar( true ); // wee-patch-974: the Save bar again at the foot of the panel (Avada).
 		echo '</div></div></form></div>';
 	}
 
-	private static function bar(): void {
-		echo '<div class="weeo-bar">'
-			. '<input type="search" class="weeo-search" placeholder="' . esc_attr__( 'Search for option(s)', 'wee-core' ) . '" aria-label="' . esc_attr__( 'Search options', 'wee-core' ) . '" data-weeo-search>'
+	private static function bar( bool $bottom = false ): void { // wee-patch-974
+		echo '<div class="weeo-bar' . ( $bottom ? ' weeo-bar--bottom' : '' ) . '">'
+			. ( $bottom ? '' : '<input type="search" class="weeo-search" placeholder="' . esc_attr__( 'Search for option(s)', 'wee-core' ) . '" aria-label="' . esc_attr__( 'Search options', 'wee-core' ) . '" data-weeo-search>' )
 			. '<button type="submit" name="weeo_op" value="save" class="button button-primary">' . esc_html__( 'Save Changes', 'wee-core' ) . '</button>'
 			. '<button type="submit" name="weeo_op" value="reset_section" class="button" data-weeo-confirm="' . esc_attr__( 'Click again to reset this section', 'wee-core' ) . '">' . esc_html__( 'Reset Section', 'wee-core' ) . '</button>'
 			. '<button type="submit" name="weeo_op" value="reset_all" class="button" data-weeo-confirm="' . esc_attr__( 'Click again to reset everything', 'wee-core' ) . '">' . esc_html__( 'Reset All', 'wee-core' ) . '</button>'

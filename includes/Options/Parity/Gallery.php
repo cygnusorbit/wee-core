@@ -77,10 +77,6 @@ final class Gallery {
 	}
 
 	public static function box(): void {
-		if ( self::count() < 2 ) {
-			return;
-		}
-
 		foreach ( self::TYPES as $type ) {
 			if ( ! post_type_exists( $type ) ) {
 				continue;
@@ -91,7 +87,17 @@ final class Gallery {
 				/* translators: %d: image number */
 				add_meta_box( 'weelloow-featured-image-' . $i, sprintf( __( 'Featured image %d', 'wee-core' ), $i ), array( self::class, 'render' ), $type, 'side', 'low', array( 'n' => $i ) );
 			}
+
+			add_meta_box( 'weelloow-featured-images-info', __( 'Featured images Info', 'wee-core' ), array( self::class, 'info' ), $type, 'side', 'low' );
 		}
+	}
+
+	/** Same note as Avada's "Featured images Info" box: it links to the option that sets the number of image boxes. */
+	public static function info(): void {
+		$link = '<a href="' . esc_url( admin_url( 'admin.php?page=weelloow-options#weeo-slideshows-post_images' ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Global Options', 'wee-core' ) . '</a>';
+
+		/* translators: %s: link to the Global Options. */
+		echo wp_kses( sprintf( __( 'To control the amount of featured image boxes, visit %s.', 'wee-core' ), $link ), array( 'a' => array( 'href' => true, 'target' => true, 'rel' => true ) ) );
 	}
 
 	/**

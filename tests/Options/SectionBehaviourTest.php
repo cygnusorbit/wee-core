@@ -405,6 +405,18 @@ class SectionBehaviourTest extends WP_UnitTestCase {
 		$this->assertSame( 'manage_options', apply_filters( 'wee_builder_templates_cap', 'edit_pages' ) );
 	}
 
+	public function test_builder_editor_choice_switches_the_block_editor_off(): void {
+		$this->boot( array() );
+
+		$this->assertTrue( apply_filters( 'use_block_editor_for_post_type', true, 'page' ) );
+
+		$this->boot( array( 'builder' => array( 'editor' => 'classic' ) ) );
+		$page = self::factory()->post->create_and_get( array( 'post_type' => 'page' ) );
+
+		$this->assertFalse( apply_filters( 'use_block_editor_for_post_type', true, 'page' ) );
+		$this->assertFalse( apply_filters( 'use_block_editor_for_post', true, $page ) );
+	}
+
 	public function test_builder_device_hiding_follows_the_breakpoints(): void {
 		$this->boot( array( 'responsive' => array( 'tablet_breakpoint' => '1000', 'mobile_breakpoint' => '500' ) ) );
 		$css = Output::css();

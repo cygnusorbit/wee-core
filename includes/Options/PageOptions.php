@@ -279,7 +279,7 @@ final class PageOptions {
 
 	public static function add_box(): void {
 		foreach ( self::post_types() as $type ) {
-			add_meta_box( 'weelloow_page_options', '<img class="wee-po-logo" src="' . esc_url( plugins_url( 'assets/wee-logo-color.png', WEE_CORE_PATH . 'wee-core.php' ) ) . '" alt="" width="50" height="25"><span class="wee-po-title">' . esc_html__( 'Page Options', 'wee-core' ) . '</span>', array( self::class, 'render' ), $type, 'normal', 'low' );
+			add_meta_box( 'weelloow_page_options', '<img class="wee-po-logo" src="' . esc_url( plugins_url( 'assets/wee-logo-color.png', WEE_CORE_PATH . 'wee-core.php' ) ) . '" alt="" width="50" height="25" style="height:25px;width:auto"><span class="wee-po-title">' . esc_html__( 'Page Options', 'wee-core' ) . '</span>', array( self::class, 'render' ), $type, 'normal', \WeeCore\Options\Parity\PortfolioMeta::TYPE === $type ? 'high' : 'low' ); // A project's Page Options sit right under the editor, like Avada.
 		}
 	}
 
@@ -352,7 +352,13 @@ final class PageOptions {
 
 		wp_nonce_field( self::NONCE, self::NONCE );
 		echo '<div class="wee-po" data-wee-po data-post="' . (int) $post->ID . '"><ul class="wee-po__tabs" role="tablist">';
+		$pf    = \WeeCore\Options\Parity\PortfolioMeta::TYPE === $post->post_type; // A project gets its own options as the first tab.
 		$first = true;
+
+		if ( $pf ) {
+			echo '<li><button type="button" role="tab" class="wee-po__tab is-active" data-tab="portfolio" aria-selected="true"><span class="dashicons dashicons-portfolio"></span>' . esc_html__( 'Portfolio', 'wee-core' ) . '</button></li>';
+			$first = false;
+		}
 
 		foreach ( $tabs as $id => $tab ) {
 			echo '<li><button type="button" role="tab" class="wee-po__tab' . ( $first ? ' is-active' : '' ) . '" data-tab="' . esc_attr( $id ) . '" aria-selected="' . ( $first ? 'true' : 'false' ) . '"><span class="dashicons ' . esc_attr( (string) $tab['icon'] ) . '"></span>' . esc_html( $tab['label'] ) . '</button></li>';
@@ -361,6 +367,13 @@ final class PageOptions {
 
 		echo '<li><button type="button" role="tab" class="wee-po__tab" data-tab="io" aria-selected="false"><span class="dashicons dashicons-database-import"></span>' . esc_html__( 'Import / Export', 'wee-core' ) . '</button></li></ul><div class="wee-po__panels">';
 		$first = true;
+
+		if ( $pf ) {
+			echo '<div class="wee-po__panel is-active" role="tabpanel" data-panel="portfolio">';
+			\WeeCore\Options\Parity\PortfolioMeta::panel( $post );
+			echo '</div>';
+			$first = false;
+		}
 
 		foreach ( $tabs as $id => $tab ) {
 			echo '<div class="wee-po__panel' . ( $first ? ' is-active' : '' ) . '" role="tabpanel" data-panel="' . esc_attr( $id ) . '">';
@@ -400,9 +413,22 @@ final class PageOptions {
 	/**
 	 * @param array<int,mixed> $f Field definition.
 	 */
+	/**
+	 * Draw rows with the same controls as the tabs (the Portfolio tab of a project uses it).
+	 *
+	 * @param array<string,array<int,mixed>> $fields Field definitions.
+	 * @param array<string,string>           $vals   Saved values by key.
+	 */
+	public static function rows( array $fields, array $vals ): void {
+		foreach ( $fields as $key => $f ) {
+			self::field( (string) $key, $f, (string) ( $vals[ $key ] ?? '' ) );
+		}
+	}
+
 	private static function field( string $key, array $f, string $val ): void {
-		$name = 'weelloow_po[' . $key . ']';
-		$def  = self::dflt( $key );
+		$pf   = 0 === strpos( $key, 'pf_' ); // Portfolio tab: saved by PortfolioMeta, as before.
+		$name = $pf ? 'weelloow_pf[' . substr( $key, 3 ) . ']' : 'weelloow_po[' . $key . ']';
+		$def  = $pf ? \WeeCore\Options\Parity\PortfolioMeta::default_label( substr( $key, 3 ) ) : self::dflt( $key );
 		$desc = (string) ( $f[2] ?? '' );
 
 		if ( in_array( $f[0], array( 'btn', 'select' ), true ) && '' !== $def ) {
