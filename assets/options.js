@@ -25,8 +25,26 @@
 		t.addEventListener('click', function () { show(t.getAttribute('data-weeo-tab')); });
 	});
 
+	/* Accordion pages (Builder Elements): several can be open at once. */
+	function setAcc(group, on) {
+		group.classList.toggle('is-open', on);
+		var b = group.querySelector('[data-weeo-acc]');
+		if (b) { b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+	}
+	form.addEventListener('click', function (e) {
+		var h = e.target.closest('[data-weeo-acc]');
+		if (!h) { return; }
+		var g = h.closest('.weeo-group');
+		setAcc(g, !g.classList.contains('is-open'));
+	});
+
 	/* Sub-tabs inside a section. */
 	function showSub(panel, gid) {
+		if (panel.classList.contains('weeo-panel--acc')) { /* wee-patch-1095: accordion page, open that one */
+			var ag = panel.querySelector('[data-weeo-group="' + gid + '"]');
+			if (ag) { setAcc(ag, true); ag.scrollIntoView({ block: 'start' }); }
+			return;
+		}
 		panel.querySelectorAll('[data-weeo-sub]').forEach(function (b) {
 			var on = b.getAttribute('data-weeo-sub') === gid;
 			b.classList.toggle('is-active', on);

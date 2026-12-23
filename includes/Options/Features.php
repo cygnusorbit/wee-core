@@ -31,6 +31,7 @@ final class Features {
 
 	/** Call every section's `hooks` callable with the section's saved values. */
 	public static function run(): void {
+		self::classic_editor_once(); // wee-patch-1088
 		$values = Store::values();
 
 		foreach ( Registry::sections() as $id => $section ) {
@@ -38,6 +39,31 @@ final class Features {
 				call_user_func( $section['hooks'], $values[ $id ] );
 			}
 		}
+	}
+
+	/**
+	 * One time only: make Classic the Default editor on every site, including one that saved Block.
+	 * A marker option stops it from running again, so a later choice of Block is kept.
+	 */
+	private static function classic_editor_once(): void {
+		if ( '1' === (string) get_option( 'weelloow_classic_editor_forced', '' ) ) {
+			return;
+		}
+
+		$saved = get_option( Store::OPTION, false );
+
+		if ( is_array( $saved ) ) {
+			if ( ! isset( $saved['builder'] ) || ! is_array( $saved['builder'] ) ) {
+				$saved['builder'] = array();
+			}
+
+			if ( ! isset( $saved['builder']['editor'] ) || 'classic' !== $saved['builder']['editor'] ) {
+				$saved['builder']['editor'] = 'classic';
+				update_option( Store::OPTION, $saved );
+			}
+		}
+
+		update_option( 'weelloow_classic_editor_forced', '1', false );
 	}
 
 	public static function reset(): void {

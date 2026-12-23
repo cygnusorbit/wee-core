@@ -26,6 +26,9 @@ final class Registry {
 	 */
 	public const FLAT = array( 'titlebar', 'breadcrumbs', 'sliding', 'performance', 'privacy', 'slideshows', 'elastic' );
 
+	/** Sections Avada shows as one page of accordions (Builder Elements); no sub-menu entries. */
+	public const ACCORDION = array( 'builder' ); // wee-patch-1095
+
 	/** Sub-tabs Avada does not have: their fields move into another group of the same section (ids and values unchanged). */
 	public const MERGE = array(
 		'footer'   => array( 'copyright' => 'style' ),
@@ -279,6 +282,7 @@ final class Registry {
 				'order'      => isset( $section['order'] ) ? (int) $section['order'] : 50,
 				'fields'     => $fields,
 				'groups'     => $groups,
+				'accordion'  => in_array( $id, self::ACCORDION, true ) && count( $groups ) > 1, // wee-patch-1095
 				'css'        => isset( $section['css'] ) && is_callable( $section['css'] ) ? $section['css'] : null,
 				'body_class' => isset( $section['body_class'] ) && is_callable( $section['body_class'] ) ? $section['body_class'] : null,
 				'hooks'      => isset( $section['hooks'] ) && is_callable( $section['hooks'] ) ? $section['hooks'] : null,

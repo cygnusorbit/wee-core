@@ -172,7 +172,7 @@ final class Page {
 		foreach ( $sections as $id => $section ) {
 			echo '<li><button type="button" role="tab" class="weeo-nav__item' . ( $id === $current ? ' is-active' : '' ) . '" data-weeo-tab="' . esc_attr( $id ) . '" aria-selected="' . ( $id === $current ? 'true' : 'false' ) . '"><span class="dashicons ' . esc_attr( $section['icon'] ) . '" aria-hidden="true"></span>' . esc_html( $section['title'] ) . '</button>';
 
-			if ( count( $section['groups'] ) > 1 ) {
+			if ( count( $section['groups'] ) > 1 && empty( $section['accordion'] ) ) { // wee-patch-1095
 				$nfirst = (string) key( $section['groups'] );
 				echo '<ul class="weeo-nav__sub" data-weeo-subnav="' . esc_attr( $id ) . '">';
 
@@ -190,11 +190,11 @@ final class Page {
 		self::bar();
 
 		foreach ( $sections as $id => $section ) {
-			echo '<section class="weeo-panel' . ( count( $section['groups'] ) > 1 ? ' weeo-panel--grouped' : '' ) . ( $id === $current ? ' is-active' : '' ) . '" data-weeo-panel="' . esc_attr( $id ) . '" role="tabpanel"><h2>' . esc_html( $section['title'] ) . '</h2>';
+			echo '<section class="weeo-panel' . ( count( $section['groups'] ) > 1 ? ' weeo-panel--grouped' : '' ) . ( ! empty( $section['accordion'] ) ? ' weeo-panel--acc' : '' ) . ( $id === $current ? ' is-active' : '' ) . '" data-weeo-panel="' . esc_attr( $id ) . '" role="tabpanel"><h2>' . esc_html( $section['title'] ) . '</h2>';
 
 			$first = (string) key( $section['groups'] );
 
-			if ( count( $section['groups'] ) > 1 ) {
+			if ( count( $section['groups'] ) > 1 && empty( $section['accordion'] ) ) { // wee-patch-1095
 				echo '<div class="weeo-subtabs" role="tablist">';
 
 				foreach ( $section['groups'] as $gid => $gtitle ) {
@@ -205,9 +205,11 @@ final class Page {
 			}
 
 			foreach ( array() === $section['groups'] ? array( '' => '' ) : $section['groups'] as $gid => $gtitle ) {
-				echo '<div class="weeo-group' . ( (string) $gid === $first ? ' is-active' : '' ) . '" data-weeo-group="' . esc_attr( (string) $gid ) . '" data-weeo-group-title="' . esc_attr( (string) $gtitle ) . '">';
+				echo '<div class="weeo-group' . ( (string) $gid === $first || ! empty( $section['accordion'] ) ? ' is-active' : '' ) . '" data-weeo-group="' . esc_attr( (string) $gid ) . '" data-weeo-group-title="' . esc_attr( (string) $gtitle ) . '">';
 
-				if ( count( $section['groups'] ) > 1 ) {
+				if ( ! empty( $section['accordion'] ) ) { // wee-patch-1095: Avada accordion header and body
+					echo '<h3 class="weeo-acc__head"><button type="button" class="weeo-acc__btn" aria-expanded="false" data-weeo-acc><span class="weeo-acc__title">' . esc_html( (string) $gtitle ) . '</span><span class="weeo-acc__icon" aria-hidden="true"></span></button></h3><div class="weeo-acc__body">';
+				} elseif ( count( $section['groups'] ) > 1 ) {
 					echo '<h3 class="weeo-group__title">' . esc_html( (string) $gtitle ) . '</h3>';
 				}
 
@@ -215,6 +217,10 @@ final class Page {
 					if ( (string) $gid === $field['group'] || array() === $section['groups'] ) {
 						echo Fields::render( $id, $field, $values[ $id ][ $fid ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in Fields::render().
 					}
+				}
+
+				if ( ! empty( $section['accordion'] ) ) { // wee-patch-1095
+					echo '</div>';
 				}
 
 				echo '</div>';

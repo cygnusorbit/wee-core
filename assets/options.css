@@ -244,3 +244,14 @@
 .wee-adm-screen .wrap .weeo-bar:not(.weeo-bar--bottom) input.weeo-search{margin-right:auto}
 .wee-adm-screen .wrap .weeo-bar--bottom{margin-right:-22px;padding-right:0}
 @media (max-width:600px){.wee-adm-screen .wrap .weeo-bar:not(.weeo-bar--bottom){padding-right:20px}.wee-adm-screen .wrap .weeo-bar--bottom{margin-right:-20px;padding-right:20px}}
+
+/* Builder Elements: one page of accordions like Avada (wee-patch-1095) */
+.weeo-panel--acc .weeo-group{margin:0;padding-top:10px}
+.weeo-acc__head{margin:0;padding:0;font:inherit}
+.weeo-acc__btn{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;margin:0;padding:10px 25px;border:1px solid #dfdfdf;border-radius:4px;background:#fafafa;box-shadow:0 1px 1px rgba(0,0,0,.04);color:#1d2327;font:600 16.9px/33.8px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;text-align:left;cursor:pointer}
+.weeo-acc__btn:focus-visible{outline:2px solid #2271b1;outline-offset:1px}
+.weeo-acc__icon{flex:none;width:13px;height:13px;background:linear-gradient(#000,#000) center/13px 3px no-repeat,linear-gradient(#000,#000) center/3px 13px no-repeat}
+.weeo-group.is-open .weeo-acc__icon{background:linear-gradient(#000,#000) center/13px 3px no-repeat}
+.weeo-acc__body{display:none;box-sizing:border-box;padding:10px 25px;border:1px solid #e5e5e5;border-top:0;background:#fff}
+.weeo-group.is-open>.weeo-acc__body,.weeo-searching .weeo-panel--acc .weeo-group.has-match>.weeo-acc__body{display:block}
+.weeo-panel--acc.weeo-panel--grouped>h2{display:block} /* wee-patch-1096 */
