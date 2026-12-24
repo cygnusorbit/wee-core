@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Wee-Core
  * Description:       Shared additions and core extras for the WeellooW family.
- * Version:           1.0.7
+ * Version:           1.0.8
  * Requires at least: 7.0
  * Requires PHP:      8.1
  * Author:            WeellooW
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WEE_CORE_VERSION', '1.0.7' );
+define( 'WEE_CORE_VERSION', '1.0.8' );
 define( 'WEE_CORE_FILE', __FILE__ );
 define( 'WEE_CORE_PATH', plugin_dir_path( __FILE__ ) );
 
@@ -66,6 +66,7 @@ require_once WEE_CORE_PATH . 'includes/Options/Contact.php';
 require_once WEE_CORE_PATH . 'includes/Options/Maintenance.php';
 require_once WEE_CORE_PATH . 'includes/Options/Abilities.php';
 require_once WEE_CORE_PATH . 'includes/Options/PageOptions.php';
+require_once WEE_CORE_PATH . 'includes/Options/BuilderOptions.php'; // wee-patch-1181
 
 \WeeCore\Options\Output::hooks();
 \WeeCore\Options\Page::hooks();
@@ -74,3 +75,4 @@ require_once WEE_CORE_PATH . 'includes/Options/PageOptions.php';
 \WeeCore\Options\Contact::hooks();
 \WeeCore\Options\Abilities::hooks();
 \WeeCore\Options\PageOptions::hooks();
+\WeeCore\Options\BuilderOptions::hooks(); // wee-patch-1181

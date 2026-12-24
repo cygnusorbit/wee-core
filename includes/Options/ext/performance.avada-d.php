@@ -22,6 +22,8 @@ return array(
 		'drop_sizes' => F::text( __( 'Image sizes not to create (comma separated)', 'wee-core' ), '', array( 'desc' => __( 'For example medium_large, 1536x1536, 2048x2048.', 'wee-core' ), 'group' => 'images' ) ),
 	),
 	'hooks' => static function ( array $v ): void {
+		add_filter( 'wee_builder_font_display', array( \WeeCore\Options\Parity\Typo::class, 'display' ) ); // wee-patch-1194
+
 		if ( isset( $v['font_display'] ) && '' !== $v['font_display'] ) {
 			\WeeCore\Options\Parity\System::font_display( 'block' === $v['font_display'] ? 'block' : 'swap' );
 		}

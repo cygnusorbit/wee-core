@@ -22,6 +22,8 @@ final class Fields {
 		'path'   => array( 'd' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true ),
 	);
 	public const FONT      = '/^[A-Za-z0-9 ,\'"._-]{1,200}$/';
+	/** wee-patch-1190: a typography part linked to a global typography set. */
+	public const SETREF    = '/^var\(--wee-(?:font|fontset)-[a-z0-9]+(?:-[a-z0-9]+)*\)$/';
 
 	/**
 	 * Fill in the keys every field must have.
@@ -82,6 +84,16 @@ final class Fields {
 		}
 
 		$raw = trim( (string) $raw );
+
+		// wee-patch-1193: a typography set's own fields never hold a set reference (no set pointing at a set).
+		if ( 0 === strpos( (string) ( $field['id'] ?? '' ), 'set_' ) && 1 === preg_match( self::SETREF, $raw ) ) {
+			return $default;
+		}
+
+		// wee-patch-1190: a part may be linked to a global typography set (never a set's own field).
+		if ( in_array( $field['type'], array( 'font', 'dimension', 'text', 'select' ), true ) && 0 !== strpos( (string) ( $field['id'] ?? '' ), 'set_' ) && 1 === preg_match( self::SETREF, $raw ) ) {
+			return $raw;
+		}
 
 		switch ( $field['type'] ) {
 			case 'toggle':
@@ -371,6 +383,55 @@ final class Fields {
 	 *
 	 * @param array<string,mixed> $field Field.
 	 */
+	/**
+	 * wee-patch-1190: the global typography sets for the admin script: slug, label and resolved values.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function typo_sets(): array {
+		$all  = Store::values();
+		$t    = isset( $all['typography'] ) && is_array( $all['typography'] ) ? $all['typography'] : array();
+		$defs = array(
+			'heading'    => array( 'headings', __( 'Headings', 'wee-core' ) ),
+			'subheading' => array( 'subheadings', __( 'Subheadings', 'wee-core' ) ),
+			'lead'       => array( 'lead', __( 'Lead', 'wee-core' ) ),
+			'body'       => array( 'body', __( 'Body', 'wee-core' ) ),
+			'small'      => array( 'small', __( 'Small', 'wee-core' ) ),
+		);
+		$out  = array();
+
+		foreach ( $defs as $slug => $d ) {
+			$p     = 'set_' . $d[0] . '_';
+			$out[] = array(
+				'slug'  => $slug,
+				'label' => $d[1],
+				'val'   => array(
+					'family'      => (string) ( $t[ $p . 'family' ] ?? '' ),
+					'variant'     => (string) ( $t[ $p . 'weight' ] ?? '' ),
+					'size'        => (string) ( $t[ $p . 'size' ] ?? '' ),
+					'line_height' => (string) ( $t[ $p . 'line_height' ] ?? '' ),
+					'spacing'     => (string) ( $t[ $p . 'spacing' ] ?? '' ),
+				),
+			);
+		}
+
+		foreach ( \WeeCore\Options\Parity\Typo::extra_sets( (string) ( $t['extra_sets'] ?? '' ) ) as $slug => $spec ) {
+			$out[] = array(
+				'slug'  => (string) $slug,
+				'label' => (string) $spec['name'],
+				'val'   => array(
+					'family'      => (string) $spec['stack'],
+					'variant'     => (string) ( $spec['variant'] ?? '' ),
+					'size'        => (string) ( $spec['size'] ?? '' ),
+					'line_height' => (string) ( $spec['lineHeight'] ?? '' ),
+					'spacing'     => (string) ( $spec['letterSpacing'] ?? '' ),
+				),
+			);
+		}
+
+		return $out;
+	}
+
 	private static function typo_box( string $name, array $field ): string {
 		$prefix = (string) preg_replace( '/\[[^\[\]]*\]$/', '', $name );
 		$names  = array();
@@ -392,7 +453,9 @@ final class Fields {
 			'margin_bottom' => __( 'Margin Bottom', 'wee-core' ),
 		);
 
-		return '<div class="weeo-typo" data-parts="' . esc_attr( (string) wp_json_encode( $names ) ) . '" data-labels="' . esc_attr( (string) wp_json_encode( $labels ) ) . '"><div class="weeo-typo__grid"></div><div class="weeo-typo__preview" aria-hidden="true">1 2 3 4 5 6 7 8 9 0 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z a b c d e f g h i j k l m n o p q r s t u v w x y z</div></div>';
+		$sets = isset( $field['sets'] ) && is_array( $field['sets'] ) && array() !== $field['sets'] ? '' : ' data-sets="' . esc_attr( (string) wp_json_encode( self::typo_sets() ) ) . '"'; // wee-patch-1190
+
+		return '<div class="weeo-typo" data-parts="' . esc_attr( (string) wp_json_encode( $names ) ) . '" data-labels="' . esc_attr( (string) wp_json_encode( $labels ) ) . '"' . $sets . '><div class="weeo-typo__grid"></div><div class="weeo-typo__preview" aria-hidden="true">1 2 3 4 5 6 7 8 9 0 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z a b c d e f g h i j k l m n o p q r s t u v w x y z</div></div>';
 	}
 
 	private static function control( string $name, string $dom, array $field, string $value ): string {

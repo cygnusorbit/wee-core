@@ -75,6 +75,7 @@ return array(
 		'mob_indicator' => __( 'Turn on to display the mobile menu sub-menu indicator: "-".', 'wee-core' ),
 		'mob_header_bg' => __( 'Controls the background color of the header on mobile devices.', 'wee-core' ),
 		'mob_archive_header_bg' => __( 'Controls the background color of the archive page header on mobile devices.', 'wee-core' ),
+		'nav_typo' => __( 'These settings control the typography for all main menu top-level items.', 'wee-core' ),
 		'm_typo' => __( 'These settings control the typography for mobile menu.', 'wee-core' ),
 		'm_bg' => __( 'Controls the background color of the mobile menu dropdown and classic mobile menu box.', 'wee-core' ),
 		'm_hover_bg' => __( 'Controls the background hover color of the mobile menu dropdown.', 'wee-core' ),
@@ -103,7 +104,7 @@ return array(
 		'mega_width'       => array( 'mega_wrap' => 'custom_width' ),
 	),
 	'field_order' => array(
-		'note_main', 'nav_height', 'highlight', 'highlight_bg', 'arrow_size', 'highlight_border', 'nav_padding', 'mobile_nav_padding', 'sub_shadow', 'drop_anim', 'drop_top_border', 'drop_width', 'drop_pad', 'drop_divider', 'drop_indicator', 'nav_search', 'nav_search_layout', 'icon_circle', 'highlight_radius', 'sub_bg', 'sub_hover_bg', 'sub_divider', 'menu_h45_bg', 'font_family', 'font_size', 'weight', 'uppercase', 'letter_spacing', 'menu_align', 'hover', 'sub_text', 'sub_font_size',
+		'note_main', 'nav_height', 'highlight', 'highlight_bg', 'arrow_size', 'highlight_border', 'nav_padding', 'mobile_nav_padding', 'sub_shadow', 'drop_anim', 'drop_top_border', 'drop_width', 'drop_pad', 'drop_divider', 'drop_indicator', 'nav_search', 'nav_search_layout', 'icon_circle', 'highlight_radius', 'sub_bg', 'sub_hover_bg', 'sub_divider', 'menu_h45_bg', 'nav_typo', 'font_family', 'font_size', 'weight', 'link_case', 'uppercase', 'letter_spacing', 'color', 'menu_align', 'hover', 'sub_text', 'sub_font_size',
 		'note_flyout', 'flyout_icon_size', 'flyout_icon_pad', 'flyout_icon_color', 'flyout_icon_hover', 'flyout_bg', 'flyout_dir', 'flyout_gap',
 		'note_secondary', 'top_drop_width', 'top_divider', 'top_sub_bg', 'top_sub_hover_bg', 'top_sub_sep', 'snav_size', 'top_line_height', 'snav_color', 'snav_sub_color', 'snav_sub_hover',
 		'note_mobile', 'mob_design', 'mob_icon_top', 'mob_item_height', 'mob_slideout', 'mob_search', 'mob_indicator', 'mob_header_bg', 'mob_archive_header_bg', 'm_bg', 'm_hover_bg', 'm_divider', 'burger_color', 'm_typo', 'm_font', 'm_weight', 'm_size', 'm_lh', 'm_ls', 'm_case', 'm_text', 'm_font_hover', 'm_align',
@@ -123,6 +124,7 @@ return array(
 	),
 	'fields' => array(
 		'note_main'          => F::note( $weeo_hb, 'main' ),
+		'nav_typo'           => F::typo( __( 'Menus Typography', 'wee-core' ), 'main', array( 'family' => 'font_family', 'variant' => 'weight', 'size' => 'font_size', 'spacing' => 'letter_spacing', 'transform' => 'link_case', 'color' => 'color' ) ),
 		'nav_height'         => F::n( __( 'Main Menu Height', 'wee-core' ), 'main', '', '', '', '', array( 'min' => 0, 'max' => 300, 'step' => 1 ) ),
 		'highlight'          => F::choice( __( 'Main Menu Highlight Style', 'wee-core' ), array( 'bar' => __( 'Bar', 'wee-core' ), 'bottombar' => __( 'Bottombar', 'wee-core' ), 'arrow' => __( 'Arrow', 'wee-core' ), 'background' => __( 'Background', 'wee-core' ), 'textcolor' => __( 'Textcolor', 'wee-core' ) ), 'bar', array( 'group' => 'main' ) ),
 		'highlight_bg'       => F::c( __( 'Main Menu Highlight Background Color', 'wee-core' ), 'main' ),

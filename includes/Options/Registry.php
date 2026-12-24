@@ -275,6 +275,8 @@ final class Registry {
 				}
 			}
 
+			$fields = Parity\Typo::with_backups( $fields ); // wee-patch-1187
+
 			$clean[ $id ] = array(
 				'id'         => $id,
 				'title'      => isset( $section['title'] ) ? (string) $section['title'] : $id,

@@ -632,6 +632,154 @@
 	});
 })();
 
+/* avada-global-typo v1 (wee-patch-1191): Global Typography globe, measured on Avada 7.17.1. */
+(function () {
+	'use strict';
+	var SUF = { variant: 'weight', size: 'size', line_height: 'lh', spacing: 'ls' };
+	var PART_GLOBE = { family: 1, size: 1, line_height: 1, spacing: 1 };
+	var GLOBE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 0c2.6 2.4 3.9 5.4 3.9 9s-1.3 6.6-3.9 9c-2.6-2.4-3.9-5.4-3.9-9S9.4 5.4 12 3zM3.5 9h17M3.5 15h17"/></svg>';
+	var i18n = (window.weelloowTypoI18n || {});
+	function t(k, d) { return i18n[k] || d; }
+	function ref(slug, role) { return role === 'family' ? 'var(--wee-font-' + slug + ')' : 'var(--wee-fontset-' + slug + '-' + SUF[role] + ')'; }
+	function parse(role, v) {
+		var m = role === 'family' ? /^var\(--wee-font-([a-z0-9-]+)\)$/.exec(v) : new RegExp('^var\\(--wee-fontset-([a-z0-9-]+)-' + SUF[role] + '\\)$').exec(v);
+		return m ? m[1] : '';
+	}
+	function fire(el) {
+		['input', 'change'].forEach(function (n) { var e = document.createEvent('Event'); e.initEvent(n, true, true); el.dispatchEvent(e); });
+	}
+	function mk(tag, cls, text) { var n = document.createElement(tag); if (cls) { n.className = cls; } if (text) { n.textContent = text; } return n; }
+
+	document.querySelectorAll('.weeo-typo[data-sets]').forEach(function (box) {
+		if (box.closest('.weeo-tsets')) { return; }
+		var sets, parts;
+		try { sets = JSON.parse(box.getAttribute('data-sets')) || []; parts = JSON.parse(box.getAttribute('data-parts')) || {}; } catch (e) { return; }
+		if (!sets.length) { return; }
+		var grid = box.querySelector('.weeo-typo__grid');
+		var roles = {};
+		['family', 'variant', 'size', 'line_height', 'spacing'].forEach(function (role) {
+			if (!parts[role]) { return; }
+			var input = document.querySelector('[name="' + parts[role] + '"]');
+			var cell = input && input.closest('.weeo-typo__cell');
+			if (!cell || !grid.contains(cell) || (input.tagName === 'INPUT' && input.type !== 'text')) { return; }
+			roles[role] = { input: input, cell: cell, chip: null, globe: null, set: '' };
+		});
+		var keys = Object.keys(roles);
+		if (!keys.length) { return; }
+		var silent = false;
+
+		function find(slug) { for (var i = 0; i < sets.length; i++) { if (sets[i].slug === slug) { return sets[i]; } } return null; }
+		function setValue(input, v) {
+			if (input.tagName === 'SELECT') {
+				var has = false;
+				Array.prototype.forEach.call(input.options, function (o) { if (o.value === v) { has = true; } });
+				if (!has) { var o = mk('option'); o.value = v; o.textContent = v; input.appendChild(o); }
+			}
+			silent = true;
+			input.value = v;
+			fire(input);
+			silent = false;
+		}
+		function paintState(role) {
+			var r = roles[role];
+			var s = r.set ? find(r.set) : null;
+			r.cell.classList.toggle('is-linked', !!r.set);
+			if (r.globe) { r.globe.classList.toggle('active', !!r.set); r.globe.setAttribute('aria-pressed', r.set ? 'true' : 'false'); }
+			if (r.chip && r.chip.parentNode) { r.chip.parentNode.removeChild(r.chip); r.chip = null; }
+			if (!r.set) { return; }
+			var shown = s ? (s.val[role] || s.label) : r.set;
+			r.chip = mk('button', 'weeo-typo__chip', shown);
+			r.chip.type = 'button';
+			r.chip.title = s ? s.label : r.set;
+			r.chip.addEventListener('click', function () { detach(role); });
+			r.cell.insertBefore(r.chip, r.cell.children[1] || null);
+		}
+		function link(role, slug) {
+			var r = roles[role];
+			if (!r) { return; }
+			r.set = slug;
+			setValue(r.input, ref(slug, role));
+			paintState(role);
+		}
+		function detach(role) {
+			var r = roles[role];
+			var s = r.set ? find(r.set) : null;
+			r.set = '';
+			setValue(r.input, s ? (s.val[role] || '') : '');
+			paintState(role);
+		}
+
+		var picker = mk('div', 'weeo-typo__picker');
+		picker.hidden = true;
+		var bar = mk('div', 'weeo-typo__pbar');
+		bar.appendChild(mk('span', 'weeo-typo__ptitle', t('title', 'Global Typography')));
+		var cog = mk('button', 'weeo-typo__pcog', '\u2699');
+		cog.type = 'button';
+		cog.setAttribute('aria-label', t('edit', 'Edit Typography Sets'));
+		var shut = mk('button', 'weeo-typo__pclose', '\u00d7');
+		shut.type = 'button';
+		shut.setAttribute('aria-label', t('close', 'Close'));
+		bar.appendChild(cog);
+		bar.appendChild(shut);
+		picker.appendChild(bar);
+		var list = mk('div', 'weeo-typo__plist');
+		sets.forEach(function (s) {
+			var b = mk('button', 'weeo-typo__popt', s.label);
+			b.type = 'button';
+			b.addEventListener('click', function () {
+				if (target) { link(target, s.slug); } else { keys.forEach(function (k) { link(k, s.slug); }); }
+				closePicker();
+			});
+			list.appendChild(b);
+		});
+		picker.appendChild(list);
+		var target = '';
+		var opener = null;
+		function closePicker() { picker.hidden = true; box.classList.remove('is-selecting-global'); if (opener) { opener.setAttribute('aria-expanded', 'false'); opener = null; } }
+		function openPicker(role, from) {
+			if (!picker.hidden && target === role) { closePicker(); return; }
+			closePicker();
+			target = role;
+			opener = from;
+			from.setAttribute('aria-expanded', 'true');
+			cog.hidden = !document.querySelector('.weeo-tsets');
+			picker.hidden = false;
+			box.classList.add('is-selecting-global');
+		}
+		shut.addEventListener('click', closePicker);
+		cog.addEventListener('click', function () { var s = document.querySelector('.weeo-tsets'); closePicker(); if (s && s.scrollIntoView) { s.scrollIntoView(); } });
+		document.addEventListener('click', function (e) { if (!picker.hidden && !box.contains(e.target)) { closePicker(); } });
+		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !picker.hidden) { closePicker(); } });
+
+		var quick = mk('button', 'weeo-typo__quick');
+		quick.type = 'button';
+		quick.innerHTML = GLOBE;
+		quick.setAttribute('aria-label', t('title', 'Global Typography'));
+		quick.setAttribute('aria-expanded', 'false');
+		quick.addEventListener('click', function () { openPicker('', quick); });
+
+		keys.forEach(function (role) {
+			var r = roles[role];
+			r.input.addEventListener('input', function () { if (!silent && r.set) { r.set = ''; paintState(role); } });
+			if (PART_GLOBE[role]) {
+				r.globe = mk('button', 'weeo-typo__pglobe');
+				r.globe.type = 'button';
+				r.globe.innerHTML = GLOBE;
+				r.globe.setAttribute('aria-label', t('title', 'Global Typography'));
+				r.globe.setAttribute('aria-expanded', 'false');
+				r.globe.addEventListener('click', function () { openPicker(role, r.globe); });
+				r.cell.appendChild(r.globe);
+			}
+			r.set = parse(role, r.input.value || '');
+			paintState(role);
+		});
+
+		box.classList.add('weeo-typo--linkable');
+		box.insertBefore(quick, box.firstChild);
+		box.insertBefore(picker, grid);
+	});
+})();
+
 /* avada-typography v1: typography sets list, multi-select chips, Custom Fonts repeater. */
 (function () {
 	'use strict';

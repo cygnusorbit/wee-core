@@ -40,7 +40,14 @@ final class Auto {
 				continue;
 			}
 
-			$decl = self::declaration( $f, isset( $v[ $id ] ) ? (string) $v[ $id ] : '' );
+			$val = isset( $v[ $id ] ) ? (string) $v[ $id ] : '';
+
+			// wee-patch-1187: a family with a backup font prints "family, backup".
+			if ( '' !== $val && 'font' === $f['type'] && ! empty( $f['backup'] ) && ! empty( $v[ $f['backup'] ] ) ) {
+				$val .= ', ' . (string) $v[ $f['backup'] ];
+			}
+
+			$decl = self::declaration( $f, $val );
 
 			if ( '' === $decl ) {
 				continue;

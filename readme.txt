@@ -3,7 +3,7 @@ Contributors: cygnusorbit
 Requires at least: 7.0
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,16 @@ Wee-Core is part of the WeellooW family: WeellooW (theme), Wee-Builder (builder)
 2. Activate it in the WordPress admin.
 
 == Changelog ==
+
+= 1.0.8 =
+* Performance > Font Face Rendering also sets font-display on Custom Fonts and on the Google Fonts link (Block prints block; Swap Non-Icon Fonts and Swap All print swap), and answers the builder's `wee_builder_font_display` filter (patch 1194).
+* Options: the fields of a typography set refuse a reference to another set (patch 1193).
+* Options font picker: the Standard Fonts stacks come from the builder's one list when the builder is active (patch 1192).
+* Options: a typography box part (font family, variant, size, line height, letter spacing) can be linked to a global typography set (Avada's Global Typography globe); saved as `var(--wee-font-<set>)` / `var(--wee-fontset-<set>-size|lh|ls|weight)`, the tokens the builder prints for the same sets (patches 1190, 1191).
+* Test only: the Default editor test expects Classic when nothing is saved and Block only after Block is chosen (patches 1188, 1189).
+* Every typography box in Options (Menus, Mobile Menu, Body, H1-H6, Post Title, Post Title Extras, Toggle, Button, Lightbox, Footer Headings) has a Backup Font field, like Avada. The font family is printed with the backup after it ("family, backup"); an empty backup adds nothing (patch 1187).
+* New WeellooW > Builder Options screen (layout of Avada's Builder Options): the Wee-Builder Elements switches and the Post Types switches in Avada's card layout. It edits the same saved options as Options > Builder Elements (patch 1181).
+* Options > Menu has a Menus Typography box (font family, variant, size, letter spacing, text transform, colour) for the main menu top-level items, like the Mobile Menu Typography box; the saved fields are unchanged (patch 1179).
 
 = 1.0.7 =
 * Options > Builder Elements is one page of collapsed accordions, one per element, like Avada's Builder Elements (it was one sub-menu entry per element).

@@ -215,6 +215,10 @@ return array(
 					'size'       => $v['body_size'],
 					'lineHeight' => $v['body_line_height'],
 				);
+
+				if ( '' !== $v['body_font_custom'] && ! empty( $v['body_font_custom_backup'] ) ) { // wee-patch-1187
+					$fonts['body']['backup'] = $v['body_font_custom_backup'];
+				}
 				$fonts['heading'] = array(
 					'stack'      => ( '' !== $v['heading_font_custom'] ? $v['heading_font_custom'] : $stack( $v['heading_font'], '' ) ),
 					'variant'    => 'theme' === $v['heading_weight'] ? '' : $v['heading_weight'],
@@ -327,6 +331,11 @@ return array(
 		};
 
 		$body = ( '' !== $v['body_font_custom'] ? $v['body_font_custom'] : $stack( $v['body_font'], '' ) );
+
+		if ( '' !== $v['body_font_custom'] && ! empty( $v['body_font_custom_backup'] ) ) { // wee-patch-1187
+			$body .= ', ' . $v['body_font_custom_backup'];
+		}
+
 		$head = ( '' !== $v['heading_font_custom'] ? $v['heading_font_custom'] : $stack( $v['heading_font'], '' ) );
 		$css  = 'body{' . ( '' !== $body ? 'font-family:' . $body . ';' : '' ) . 'font-size:' . $v['body_size'] . ';line-height:' . $v['body_line_height'] . '}';
 		$rule = ( '' !== $head ? 'font-family:' . $head . ';' : '' ) . ( 'theme' !== $v['heading_weight'] ? 'font-weight:' . $v['heading_weight'] . ';' : '' ) . 'line-height:' . $v['heading_line_height'];

@@ -23,6 +23,22 @@ class AutoTest extends WP_UnitTestCase {
 		return $out;
 	}
 
+	public function test_backup_font_follows_the_family(): void { // wee-patch-1187
+		$f = $this->norm(
+			array(
+				'fam'  => array( 'type' => 'font', 'sel' => '.a', 'prop' => 'font-family', 'backup' => 'bk' ),
+				'bk'   => array( 'type' => 'font' ),
+				'fam2' => array( 'type' => 'font', 'sel' => '.b', 'prop' => 'font-family', 'backup' => 'bk2' ),
+				'bk2'  => array( 'type' => 'font' ),
+			)
+		);
+
+		$css = Auto::css( $f, array( 'fam' => 'Inter', 'bk' => 'Arial, sans-serif', 'fam2' => '', 'bk2' => 'Arial' ) );
+
+		$this->assertStringContainsString( '.a{font-family:Inter, Arial, sans-serif}', $css );
+		$this->assertStringNotContainsString( '.b{', $css );
+	}
+
 	public function test_values_become_css_and_empty_ones_are_skipped(): void {
 		$f = $this->norm(
 			array(

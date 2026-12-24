@@ -406,15 +406,27 @@ class SectionBehaviourTest extends WP_UnitTestCase {
 	}
 
 	public function test_builder_editor_choice_switches_the_block_editor_off(): void {
+		// wee-patch-1188: Classic is the default editor, so nothing saved means the block editor is off.
+		// wee-patch-1189: the plugin already ran with the test site's options; start from no editor filters.
+		remove_filter( 'use_block_editor_for_post_type', '__return_false', 100 );
+		remove_filter( 'use_block_editor_for_post', '__return_false', 100 );
 		$this->boot( array() );
-
-		$this->assertTrue( apply_filters( 'use_block_editor_for_post_type', true, 'page' ) );
-
-		$this->boot( array( 'builder' => array( 'editor' => 'classic' ) ) );
 		$page = self::factory()->post->create_and_get( array( 'post_type' => 'page' ) );
 
 		$this->assertFalse( apply_filters( 'use_block_editor_for_post_type', true, 'page' ) );
 		$this->assertFalse( apply_filters( 'use_block_editor_for_post', true, $page ) );
+	}
+
+	public function test_block_editor_stays_on_when_block_is_chosen_after_the_one_time_switch(): void { // wee-patch-1188
+		// wee-patch-1189: the plugin already ran with the test site's options; start from no editor filters.
+		remove_filter( 'use_block_editor_for_post_type', '__return_false', 100 );
+		remove_filter( 'use_block_editor_for_post', '__return_false', 100 );
+		update_option( 'weelloow_classic_editor_forced', '1', false );
+		$this->boot( array( 'builder' => array( 'editor' => 'block' ) ) );
+		$page = self::factory()->post->create_and_get( array( 'post_type' => 'page' ) );
+
+		$this->assertTrue( apply_filters( 'use_block_editor_for_post_type', true, 'page' ) );
+		$this->assertTrue( apply_filters( 'use_block_editor_for_post', true, $page ) );
 	}
 
 	public function test_builder_device_hiding_follows_the_breakpoints(): void {

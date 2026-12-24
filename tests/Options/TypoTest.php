@@ -37,6 +37,68 @@ class TypoTest extends WP_UnitTestCase {
 		return $out;
 	}
 
+	public function test_a_part_can_link_to_a_global_typography_set(): void { // wee-patch-1190
+		$size = Registry::sections()['typography']['fields']['body_size'];
+
+		$this->assertSame( 'var(--wee-fontset-body-size)', Fields::sanitize( $size, 'var(--wee-fontset-body-size)' ) );
+		$this->assertSame( 'var(--wee-fontset-my-set-lh)', Fields::sanitize( $size, ' var(--wee-fontset-my-set-lh) ' ) );
+		$this->assertSame( (string) $size['default'], Fields::sanitize( $size, 'var(--evil)' ) );
+		$this->assertSame( (string) $size['default'], Fields::sanitize( $size, 'var(--wee-fontset-body-size);color:red' ) );
+		$this->assertSame( (string) $size['default'], Fields::sanitize( $size, 'var(--wee-fontset-body-size)}' ) );
+	}
+
+	public function test_options_font_picker_uses_the_one_standard_list(): void { // wee-patch-1192
+		$stacks = Typo::standard_stacks();
+
+		$this->assertCount( 20, $stacks );
+		$this->assertSame( $stacks, Typo::picker_data()['standard'] );
+
+		if ( class_exists( '\\WeeBuilder\\Style\\GoogleFonts' ) && method_exists( '\\WeeBuilder\\Style\\GoogleFonts', 'standard' ) ) {
+			$this->assertSame( \WeeBuilder\Style\GoogleFonts::standard(), $stacks );
+		}
+
+		$this->assertSame( Typo::STANDARD, $stacks, 'the fallback copy has drifted from the shared list' );
+	}
+
+	public function test_a_set_cannot_point_at_a_set(): void { // wee-patch-1190
+		$set = Registry::sections()['typography']['fields']['set_body_size'];
+
+		$this->assertSame( (string) $set['default'], Fields::sanitize( $set, 'var(--wee-fontset-heading-size)' ) );
+	}
+
+	public function test_every_typography_box_gets_a_backup_font_part(): void { // wee-patch-1187
+		$fields = array(
+			'x_family' => Fields::normalize( 'x_family', array( 'type' => 'font', 'label' => 'X font', 'group' => 'g' ) ),
+			'x_typo'   => Fields::normalize( 'x_typo', array( 'type' => 'typography', 'group' => 'g', 'parts' => array( 'family' => 'x_family', 'size' => 'x_size' ) ) ),
+			'y_typo'   => Fields::normalize( 'y_typo', array( 'type' => 'typography', 'group' => 'g', 'parts' => array( 'family' => 'y_family', 'backup' => 'y_bk' ) ) ),
+		);
+
+		$out = Typo::with_backups( $fields );
+
+		$this->assertSame( 'x_family_backup', $out['x_typo']['parts']['backup'] );
+		$this->assertSame( 'font', $out['x_family_backup']['type'] );
+		$this->assertSame( 'g', $out['x_family_backup']['group'] );
+		$this->assertSame( 'x_family_backup', $out['x_family']['backup'] );
+		$this->assertArrayNotHasKey( 'y_family_backup', $out );
+		$this->assertSame( $out, Typo::with_backups( $out ) );
+	}
+
+	public function test_registry_boxes_all_have_a_backup_font(): void { // wee-patch-1187
+		$boxes = 0;
+
+		foreach ( Registry::sections() as $section ) {
+			foreach ( $section['fields'] as $id => $f ) {
+				if ( 'typography' === $f['type'] && ! empty( $f['parts']['family'] ) ) {
+					++$boxes;
+					$this->assertNotEmpty( $f['parts']['backup'] ?? '', $id );
+					$this->assertArrayHasKey( $f['parts']['backup'], $section['fields'], $id );
+				}
+			}
+		}
+
+		$this->assertGreaterThanOrEqual( 17, $boxes );
+	}
+
 	public function test_link_colours_moved_after_the_body_box(): void {
 		$body = $this->ids( 'body' );
 
@@ -68,7 +130,19 @@ class TypoTest extends WP_UnitTestCase {
 		$this->assertSame( 'BrandSans', $rows[0]['name'] );
 		$this->assertSame( '', $rows[0]['ttf'] );
 		$css = Typo::font_faces( $json );
-		$this->assertStringContainsString( '@font-face{font-family:"BrandSans";src:url("https://e.test/b.woff2") format("woff2");font-display:swap;font-weight:700;font-style:italic}', $css );
+		$this->assertStringContainsString( '@font-face{font-family:"BrandSans";src:url("https://e.test/b.woff2") format("woff2");font-display:' . Typo::display() . ';font-weight:700;font-style:italic}', $css );
+	}
+
+	public function test_font_display_follows_font_face_rendering(): void { // wee-patch-1194
+		$this->assertContains( Typo::display(), array( 'block', 'swap' ) );
+
+		foreach ( array( 'block' => 'block', 'swap' => 'swap', 'swap-all' => 'swap' ) as $saved => $expect ) {
+			Store::save_all( array( 'performance' => array( 'font_display' => $saved ) ) );
+			Registry::flush();
+
+			$this->assertSame( $expect, Typo::display(), "saved $saved" );
+			$this->assertStringContainsString( 'font-display:' . $expect . ';', Typo::font_faces( Typo::clean_fonts( '[{"name":"Brand","woff2":"https://e.test/b.woff2"}]' ) ) . ';' );
+		}
 	}
 
 	public function test_old_values_are_mapped(): void {

@@ -125,6 +125,26 @@
 .weeo-typo__cell input[type=text],.weeo-typo__cell input[type=number],.weeo-typo__cell select{width:100%;max-width:none;-webkit-box-sizing:border-box;box-sizing:border-box}
 .weeo-typo__cell .weeo-range{display:block}
 .weeo-typo__preview{margin:4px 0 0;color:#141617;font-size:16px;line-height:1.72;letter-spacing:.24px;word-wrap:break-word}
+/* avada-global-typo v1 (wee-patch-1191): Global Typography globe + picker (Avada 7.17.1) */
+.weeo-typo--linkable{position:relative;max-width:424px;padding-left:50px;-webkit-box-sizing:border-box;box-sizing:border-box}
+.weeo-typo__quick{position:absolute;left:0;top:0;display:-webkit-inline-box;display:-ms-inline-flexbox;display:inline-flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;-webkit-box-pack:center;-ms-flex-pack:center;justify-content:center;width:42px;height:42px;padding:0;border:1px solid #dfdfdf;border-radius:4px;background:#fff;color:#93999f;cursor:pointer}
+.weeo-typo__quick:hover,.weeo-typo--linkable.is-selecting-global .weeo-typo__quick{border-color:#198fd9;color:#198fd9}
+.weeo-typo__cell{position:relative}
+.weeo-typo__pglobe{position:absolute;right:5px;top:6px;display:-webkit-inline-box;display:-ms-inline-flexbox;display:inline-flex;padding:0;border:0;background:transparent;color:#93999f;cursor:pointer;line-height:1}
+.weeo-typo__pglobe svg{width:14px;height:14px}
+.weeo-typo__pglobe:hover,.weeo-typo__pglobe.active{color:#198fd9}
+.weeo-typo__chip{display:block;width:100%;-webkit-box-sizing:border-box;box-sizing:border-box;min-height:30px;padding:0 8px;border:1px solid #198fd9;border-radius:4px;background:#f0f8fd;color:#198fd9;font-size:13px;line-height:28px;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+.weeo-typo__cell.is-linked>*:not(.weeo-typo__label):not(.weeo-typo__chip):not(.weeo-typo__pglobe){display:none!important}
+.weeo-typo__picker{position:absolute;z-index:20;left:0;top:46px;width:260px;border:1px solid #dfdfdf;border-radius:4px;background:#fff;-webkit-box-shadow:0 4px 14px rgba(0,0,0,.12);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.weeo-typo__picker[hidden]{display:none}
+.weeo-typo__pbar{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-align:center;-ms-flex-align:center;align-items:center;padding:6px 8px;border-bottom:1px solid #dfdfdf;background:#f2f3f5}
+.weeo-typo__ptitle{-webkit-box-flex:1;-ms-flex:1 1 auto;flex:1 1 auto;color:#404040;font-size:13px;font-weight:600}
+.weeo-typo__pcog,.weeo-typo__pclose{margin-left:6px;padding:0 4px;border:0;background:transparent;color:#93999f;font-size:16px;line-height:1;cursor:pointer}
+.weeo-typo__pcog[hidden]{display:none}
+.weeo-typo__pcog:hover,.weeo-typo__pclose:hover{color:#198fd9}
+.weeo-typo__plist{padding:4px 0}
+.weeo-typo__popt{display:block;width:100%;padding:7px 12px;border:0;background:transparent;color:#333;font-size:14px;text-align:left;cursor:pointer}
+.weeo-typo__popt:hover,.weeo-typo__popt:focus{background:#f0f8fd;color:#198fd9}
 /* avada-typography v1 */
 .weeo-typo__cell--half{width:50%}
 .weeo-typo__cell .weeo-range__track{display:none}

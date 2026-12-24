@@ -97,7 +97,7 @@ final class Typo {
 				continue;
 			}
 
-			$css .= '@font-face{font-family:"' . esc_html( $name ) . '";src:' . implode( ',', $src ) . ';font-display:swap';
+			$css .= '@font-face{font-family:"' . esc_html( $name ) . '";src:' . implode( ',', $src ) . ';font-display:' . self::display(); // wee-patch-1194
 			$css .= ! empty( $f['weight'] ) && isset( self::WEIGHTS[ (string) $f['weight'] ] ) ? ';font-weight:' . (string) $f['weight'] : '';
 			$css .= ! empty( $f['style'] ) && in_array( (string) $f['style'], array( 'normal', 'italic' ), true ) ? ';font-style:' . (string) $f['style'] : '';
 			$css .= '}';
@@ -151,6 +151,50 @@ final class Typo {
 	private const RESERVED_SETS = array( 'heading', 'headings', 'subheading', 'subheadings', 'lead', 'body', 'small', 'mono', 'accent' );
 
 	/**
+	 * wee-patch-1187: every typography box gets a Backup Font part (Avada has one in each box).
+	 * For a box whose Font Family part is a font field, adds the saved font field `<family>_backup`
+	 * (same group) and the `backup` part, and tells the family field which field is its backup so
+	 * Auto::css() can print `font-family: family, backup`. Boxes that already have a backup are left alone.
+	 *
+	 * @param array<string,array<string,mixed>> $fields Normalized fields of one section.
+	 * @return array<string,array<string,mixed>>
+	 */
+	public static function with_backups( array $fields ): array {
+		foreach ( $fields as $id => $box ) {
+			if ( 'typography' !== $box['type'] || empty( $box['parts']['family'] ) || ! empty( $box['parts']['backup'] ) ) {
+				continue;
+			}
+
+			$fam = (string) $box['parts']['family'];
+
+			if ( ! isset( $fields[ $fam ] ) || 'font' !== $fields[ $fam ]['type'] ) {
+				continue;
+			}
+
+			$bid = sanitize_key( $fam . '_backup' );
+
+			if ( ! isset( $fields[ $bid ] ) ) {
+				$fields[ $bid ] = \WeeCore\Options\Fields::normalize(
+					$bid,
+					array(
+						'type'    => 'font',
+						/* translators: %s: the label of the font family field. */
+						'label'   => sprintf( __( '%s backup font', 'wee-core' ), (string) $fields[ $fam ]['label'] ),
+						'default' => '',
+						'group'   => (string) $fields[ $fam ]['group'],
+						'desc'    => __( 'Used while the font loads, or when it is missing. Empty adds none.', 'wee-core' ),
+					)
+				);
+			}
+
+			$fields[ $fam ]['backup']         = $bid;
+			$fields[ $id ]['parts']['backup'] = $bid;
+		}
+
+		return $fields;
+	}
+
+	/**
 	 * Google family names (the builder's list), as array keys. Empty without the builder.
 	 *
 	 * @return array<string,true>
@@ -170,6 +214,31 @@ final class Typo {
 	}
 
 	/**
+	 * wee-patch-1194: font-display for the fonts this plugin and the builder declare: Performance > Font Face Rendering
+	 * (Block prints block; Swap Non-Icon Fonts and Swap All print swap: no icon font is loaded by our own CSS).
+	 */
+	public static function display(): string {
+		return 'block' === \WeeCore\Options\Store::get( 'performance', 'font_display' ) ? 'block' : 'swap';
+	}
+
+	/**
+	 * wee-patch-1192: the Standard Fonts stacks: the builder's list (one source) when the builder is active, else the copy above.
+	 *
+	 * @return string[]
+	 */
+	public static function standard_stacks(): array {
+		if ( class_exists( '\\WeeBuilder\\Style\\GoogleFonts' ) && method_exists( '\\WeeBuilder\\Style\\GoogleFonts', 'standard' ) ) {
+			$list = \WeeBuilder\Style\GoogleFonts::standard();
+
+			if ( array() !== $list ) {
+				return $list;
+			}
+		}
+
+		return self::STANDARD;
+	}
+
+	/**
 	 * Data of the Options font picker.
 	 *
 	 * @return array{standard:string[],custom:string[],google:string[]}
@@ -184,7 +253,7 @@ final class Typo {
 		}
 
 		return array(
-			'standard' => self::STANDARD,
+			'standard' => self::standard_stacks(), // wee-patch-1192
 			'custom'   => array_map( 'strval', array_keys( $custom ) ),
 			'google'   => array_map( 'strval', array_keys( self::google_map() ) ),
 		);
@@ -294,6 +363,6 @@ final class Typo {
 			$fam[] = str_replace( ' ', '+', (string) $name ) . ':' . $w;
 		}
 
-		return 'https://fonts.googleapis.com/css?family=' . implode( '%7C', $fam ) . '&display=swap';
+		return 'https://fonts.googleapis.com/css?family=' . implode( '%7C', $fam ) . '&display=' . self::display(); // wee-patch-1194
 	}
 }
