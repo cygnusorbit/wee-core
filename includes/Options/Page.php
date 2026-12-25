@@ -32,11 +32,18 @@ final class Page {
 	}
 
 	/**
+	 * These are theme options: the screen exists only with the WeellooW theme (or a child of it).
+	 */
+	public static function theme_active(): bool {
+		return 'weelloow' === get_template();
+	}
+
+	/**
 	 * @param mixed $pages Screens.
 	 * @return mixed
 	 */
 	public static function shell_pages( $pages ) {
-		if ( ! is_array( $pages ) ) {
+		if ( ! is_array( $pages ) || ! self::theme_active() ) {
 			return $pages;
 		}
 
@@ -53,7 +60,7 @@ final class Page {
 	}
 
 	public static function menu(): void {
-		if ( apply_filters( 'wee_builder_admin_shell_active', false ) ) {
+		if ( ! self::theme_active() || apply_filters( 'wee_builder_admin_shell_active', false ) ) {
 			return;
 		}
 

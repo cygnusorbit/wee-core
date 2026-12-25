@@ -88,7 +88,10 @@ final class Gallery {
 				add_meta_box( 'weelloow-featured-image-' . $i, sprintf( __( 'Featured image %d', 'wee-core' ), $i ), array( self::class, 'render' ), $type, 'side', 'low', array( 'n' => $i ) );
 			}
 
-			add_meta_box( 'weelloow-featured-images-info', __( 'Featured images Info', 'wee-core' ), array( self::class, 'info' ), $type, 'side', 'low' );
+			// The note only links to Global Options, which needs the WeellooW theme.
+			if ( 'weelloow' === get_template() ) {
+				add_meta_box( 'weelloow-featured-images-info', __( 'Featured images Info', 'wee-core' ), array( self::class, 'info' ), $type, 'side', 'low' );
+			}
 		}
 	}
 

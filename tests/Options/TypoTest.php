@@ -141,7 +141,7 @@ class TypoTest extends WP_UnitTestCase {
 			Registry::flush();
 
 			$this->assertSame( $expect, Typo::display(), "saved $saved" );
-			$this->assertStringContainsString( 'font-display:' . $expect . ';', Typo::font_faces( Typo::clean_fonts( '[{"name":"Brand","woff2":"https://e.test/b.woff2"}]' ) ) . ';' );
+			$this->assertStringContainsString( 'font-display:' . $expect . '}', Typo::font_faces( Typo::clean_fonts( '[{"name":"Brand","woff2":"https://e.test/b.woff2"}]' ) ) ); // wee-patch-1252
 		}
 	}
 

@@ -88,6 +88,10 @@ return array(
 	'css'        => static function ( array $v ): string {
 		$css = ':root{--weelloow-site-width:' . $v['site_width'] . ';--wp--style--global--wide-size:' . $v['site_width'] . ';--wp--style--global--content-size:' . $v['content_width'] . ';--weelloow-side-padding:' . $v['side_padding'] . '}';
 		$css .= 'body{padding-left:var(--weelloow-side-padding);padding-right:var(--weelloow-side-padding)}';
+		// A changed Site width also sizes boxed builder containers; the default leaves them alone. wee-patch-1258.
+		if ( '1200px' !== $v['site_width'] ) {
+			$css .= ':root{--wee-content-width:' . $v['site_width'] . '}';
+		}
 		$css .= '.wp-site-blocks>main{padding-top:' . $v['content_top'] . ';padding-bottom:' . $v['content_bottom'] . '}';
 
 		if ( 'boxed' === $v['layout'] ) {

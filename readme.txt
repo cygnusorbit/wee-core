@@ -3,7 +3,7 @@ Contributors: cygnusorbit
 Requires at least: 7.0
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,11 @@ Wee-Core is part of the WeellooW family: WeellooW (theme), Wee-Builder (builder)
 2. Activate it in the WordPress admin.
 
 == Changelog ==
+
+= 1.0.9 =
+* Responsive text sensitivity also shrinks heading sizes set in px on small screens.
+* A changed Site width now also sizes boxed Wee-Builder containers.
+* The theme Options screen and the Featured images Info box are shown only with the WeellooW theme or a child of it (patch 1500).
 
 = 1.0.8 =
 * Performance > Font Face Rendering also sets font-display on Custom Fonts and on the Google Fonts link (Block prints block; Swap Non-Icon Fonts and Swap All print swap), and answers the builder's `wee_builder_font_display` filter (patch 1194).

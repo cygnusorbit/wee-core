@@ -62,6 +62,25 @@ return array(
 			$css .= 'html{font-size:clamp(' . round( 16 * $min, 2 ) . 'px,calc(' . round( 16 * ( 1 - $sens ), 2 ) . 'px + ' . round( $sens * 2, 3 ) . 'vw),16px)}';
 		}
 
+		// Headings shrink between 1024px and 360px, as Avada does. wee-patch-1265.
+		if ( $sens > 0 && class_exists( '\WeeCore\Options\Store' ) ) {
+			$body = (float) \WeeCore\Options\Store::get( 'typography', 'body_size' );
+			$base = ( $body > 0 ? $body : 16.0 ) * 1.15;
+
+			for ( $i = 1; $i <= 6; $i++ ) {
+				$set = (string) \WeeCore\Options\Store::get( 'typography', 'h' . $i . '_size' );
+
+				if ( 1 !== preg_match( '/^(\d+(?:\.\d+)?)px$/', $set, $m ) || (float) $m[1] <= $base ) {
+					continue;
+				}
+
+				$size  = (float) $m[1];
+				$low   = $size - ( $size - $base ) * min( 1.0, $sens );
+				$slope = ( $size - $low ) / 664;
+				$css  .= 'body h' . $i . '{font-size:clamp(' . round( $low, 2 ) . 'px,calc(' . round( $low - $slope * 360, 2 ) . 'px + ' . round( $slope * 100, 4 ) . 'vw),' . $m[1] . 'px)}';
+			}
+		}
+
 		return $css;
 	},
 	'hooks' => static function ( array $v ): void {

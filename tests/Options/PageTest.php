@@ -50,7 +50,14 @@ class PageTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'type="checkbox"', $html );
 	}
 
+	public function test_screen_is_hidden_without_the_theme(): void {
+		add_filter( 'template', static fn() => 'other-theme' );
+
+		$this->assertArrayNotHasKey( Page::SLUG, Page::shell_pages( array() ) );
+	}
+
 	public function test_screen_is_registered_in_the_shell_list(): void {
+		add_filter( 'template', static fn() => 'weelloow' );
 		$pages = Page::shell_pages( array() );
 
 		$this->assertArrayHasKey( Page::SLUG, $pages );
