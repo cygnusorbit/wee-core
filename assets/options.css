@@ -256,13 +256,14 @@
 @media (max-width:600px){.weeo-bar .weeo-search{margin-left:0;max-width:none}}
 
 /* patch 975: search box specificity */
-.wee-adm-screen .wrap .weeo-bar input.weeo-search{-webkit-box-flex:0;-webkit-flex:0 1 270px;flex:0 1 270px;width:270px;max-width:270px;height:31px;min-height:31px;margin-left:20px;border-radius:4px;line-height:19px}
+.wee-adm-screen .wrap .weeo-bar input.weeo-search{-webkit-box-flex:0;-webkit-flex:0 1 270px;flex:0 1 270px;width:270px;max-width:270px;height:31px;min-height:31px;margin-left:0;border-radius:4px;line-height:19px}
 @media (max-width:600px){.wee-adm-screen .wrap .weeo-bar input.weeo-search{margin-left:0;max-width:none}}
+@media (max-width:1180px){.wee-adm-screen .wrap .weeo-bar input.weeo-search{-webkit-flex-basis:100%;flex-basis:100%;width:100%;max-width:none}} /* wee-patch-1338 */
 
 /* patch 976: options bar edges */
-.wee-adm-screen .wrap .weeo-bar:not(.weeo-bar--bottom){padding-right:109px}
+.wee-adm-screen .wrap .weeo-bar:not(.weeo-bar--bottom){padding-right:20px} /* wee-patch-1337 */
 .wee-adm-screen .wrap .weeo-bar:not(.weeo-bar--bottom) input.weeo-search{margin-right:auto}
-.wee-adm-screen .wrap .weeo-bar--bottom{margin-right:-22px;padding-right:0}
+.wee-adm-screen .wrap .weeo-bar--bottom{margin-right:-20px;padding-right:20px} /* wee-patch-1337 */
 @media (max-width:600px){.wee-adm-screen .wrap .weeo-bar:not(.weeo-bar--bottom){padding-right:20px}.wee-adm-screen .wrap .weeo-bar--bottom{margin-right:-20px;padding-right:20px}}
 
 /* Builder Elements: one page of accordions like Avada (wee-patch-1095) */

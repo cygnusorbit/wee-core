@@ -3,7 +3,7 @@ Contributors: cygnusorbit
 Requires at least: 7.0
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,15 @@ Wee-Core is part of the WeellooW family: WeellooW (theme), Wee-Builder (builder)
 2. Activate it in the WordPress admin.
 
 == Changelog ==
+
+= 1.0.10 =
+* Options > Logo also applies to the builder's Site Logo element.
+* The "Featured images Info" link opens the Slideshows section of Global Options.
+* Extra featured images show as a slideshow in the Featured Image element on a single post, page or project; grid cards keep the main image.
+* A link to #weelloow_page_options opens the Page Options box and scrolls to it.
+* Page Options has a Loop Grid tab: card color, logo image and background image for this item's Loop Grid card.
+* The search box and buttons on the Options screen line up with the column under them.
+* A portfolio project built in Wee-Builder uses the full page width; its featured image keeps its size.
 
 = 1.0.9 =
 * Responsive text sensitivity also shrinks heading sizes set in px on small screens.

@@ -121,4 +121,11 @@
 		refresh();
 	}
 	document.querySelectorAll('[data-wee-po]').forEach(init);
+	// wee-patch-1308: the editor's "Page Options" link lands on the box, opened.
+	if (window.location.hash === '#weelloow_page_options') {
+		window.addEventListener('load', function () {
+			var box = document.getElementById('weelloow_page_options');
+			if (box) { box.classList.remove('closed'); setTimeout(function () { box.scrollIntoView(); window.scrollBy(0, -40); }, 300); }
+		});
+	}
 })();

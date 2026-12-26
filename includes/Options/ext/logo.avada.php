@@ -63,6 +63,13 @@ return array(
 	'hooks' => static function ( array $v ): void {
 		if ( isset( $v['custom_link'] ) && '' !== (string) $v['custom_link'] ) {
 			\WeeCore\Options\Parity\ThemeCore::logo_link( (string) $v['custom_link'] );
+			// wee-patch-1374: and on the builder's Site Logo element.
+			add_filter(
+				'wee_builder_site_logo_url',
+				static function () use ( $v ) {
+					return (string) $v['custom_link'];
+				}
+			);
 		}
 
 		\WeeCore\Options\Parity\Logo::boot( $v );

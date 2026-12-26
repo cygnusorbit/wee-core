@@ -61,19 +61,38 @@ final class Gallery {
 			return '';
 		}
 
-		$all = Store::values();
-		$v   = isset( $all['slideshows'] ) ? $all['slideshows'] : array();
-
 		if ( 1 === count( $ids ) ) {
 			return '<figure class="wp-block-post-featured-image weelloow-featured">' . wp_get_attachment_image( $ids[0], 'full' ) . '</figure>';
 		}
 
-		return '<figure class="wp-block-post-featured-image weelloow-featured weelloow-featured--slideshow">' . Slider::render( array_merge( $v, array( 'effect' => 'elastic' === ( $v['effect'] ?? '' ) ? 'slide' : ( $v['effect'] ?? 'slide' ) ) ), array( 'ids' => implode( ',', $ids ) ) ) . '</figure>';
+		return '<figure class="wp-block-post-featured-image weelloow-featured weelloow-featured--slideshow">' . self::slider( $ids ) . '</figure>';
+	}
+
+	/** @param array<int,int> $ids Attachment ids. */
+	private static function slider( array $ids ): string {
+		$all = Store::values();
+		$v   = isset( $all['slideshows'] ) ? $all['slideshows'] : array();
+
+		return Slider::render( array_merge( $v, array( 'effect' => 'elastic' === ( $v['effect'] ?? '' ) ? 'slide' : ( $v['effect'] ?? 'slide' ) ) ), array( 'ids' => implode( ',', $ids ) ) );
+	}
+
+	/**
+	 * Slideshow for the builder's Featured Image element (patch 1351).
+	 *
+	 * @param mixed $html    Current html.
+	 * @param mixed $post_id Post id.
+	 * @return mixed
+	 */
+	public static function builder_slides( $html, $post_id = 0 ) {
+		$ids = in_array( get_post_type( (int) $post_id ), self::TYPES, true ) ? self::ids( (int) $post_id ) : array();
+
+		return count( $ids ) > 1 ? self::slider( $ids ) : $html;
 	}
 
 	public static function boot(): void {
 		add_action( 'add_meta_boxes', array( self::class, 'box' ) );
 		add_action( 'save_post', array( self::class, 'save' ), 10, 2 );
+		add_filter( 'wee_builder_pro_featured_slideshow', array( self::class, 'builder_slides' ), 10, 2 );
 	}
 
 	public static function box(): void {
@@ -97,7 +116,7 @@ final class Gallery {
 
 	/** Same note as Avada's "Featured images Info" box: it links to the option that sets the number of image boxes. */
 	public static function info(): void {
-		$link = '<a href="' . esc_url( admin_url( 'admin.php?page=weelloow-options#weeo-slideshows-post_images' ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Global Options', 'wee-core' ) . '</a>';
+		$link = '<a href="' . esc_url( admin_url( 'admin.php?page=weelloow-options#slideshows' ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Global Options', 'wee-core' ) . '</a>';
 
 		/* translators: %s: link to the Global Options. */
 		echo wp_kses( sprintf( __( 'To control the amount of featured image boxes, visit %s.', 'wee-core' ), $link ), array( 'a' => array( 'href' => true, 'target' => true, 'rel' => true ) ) );

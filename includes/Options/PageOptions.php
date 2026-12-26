@@ -229,6 +229,15 @@ final class PageOptions {
 					'footer_full'    => array( 'btn', __( '100% Footer Width', 'wee-core' ), __( 'Choose to set footer width to 100% of the browser width. Select "No" for site width.', 'wee-core' ), $dsn, '' ),
 				),
 			),
+			'loop_grid'    => array(
+				'label'  => __( 'Loop Grid', 'wee-core' ),
+				'icon'   => 'dashicons-grid-view',
+				'fields' => array(
+					'lg_color' => array( 'color', __( 'Card Color', 'wee-core' ), __( 'Controls the accent color of this item\'s card in a Loop Grid. Leave empty for the default value.', 'wee-core' ) ),
+					'lg_logo'  => array( 'image', __( 'Logo Image', 'wee-core' ), __( 'Select a logo to show in place of the first-letter tile on this item\'s Loop Grid card. Leave empty for the default value.', 'wee-core' ) ),
+					'lg_bg'    => array( 'image', __( 'Background Image', 'wee-core' ), __( 'Select an image for the picture area of this item\'s Loop Grid card. It replaces the large letter. Leave empty for the default value.', 'wee-core' ) ),
+				),
+			),
 			'seo'          => array(
 				'label'  => __( 'SEO', 'wee-core' ),
 				'icon'   => 'dashicons-search',
