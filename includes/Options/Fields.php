@@ -119,7 +119,17 @@ final class Fields {
 				return self::clean_rows( (string) $raw, isset( $field['cols'] ) ? (array) $field['cols'] : array() );
 
 			case 'spacing':
-				return self::spacing( $raw );
+				$sides = explode( '|', self::spacing( $raw ) );
+
+				return implode(
+					'|',
+					array_map(
+						static function ( $side ) use ( $field ) {
+							return self::with_unit( $field, (string) $side );
+						},
+						$sides
+					)
+				);
 
 			case 'dims':
 				$p = array_pad( explode( '|', (string) $raw ), 2, '' );
@@ -127,7 +137,7 @@ final class Fields {
 					static function ( $s ) {
 						$s = trim( (string) $s );
 
-						return '' !== $s && 1 === preg_match( self::DIMENSION, $s ) ? $s : '';
+						return '' !== $s && 1 === preg_match( self::DIMENSION, $s ) ? self::with_unit( array(), $s ) : '';
 					},
 					array_slice( $p, 0, 2 )
 				);
@@ -155,7 +165,7 @@ final class Fields {
 					return '';
 				}
 
-				return 1 === preg_match( self::DIMENSION, $raw ) ? $raw : $default;
+				return 1 === preg_match( self::DIMENSION, $raw ) ? self::with_unit( $field, $raw ) : $default;
 
 			case 'color':
 				if ( '' === $raw && '' === $default ) {
@@ -348,10 +358,63 @@ final class Fields {
 		$out  = '<div class="weeo-row weeo-row--' . esc_attr( $field['type'] ) . '"' . $dep . '>';
 		$out .= '<div class="weeo-row__label"><label for="' . esc_attr( $dom ) . '">' . esc_html( $field['label'] ) . '</label>';
 		$out .= '' !== $field['desc'] ? '<p class="description">' . esc_html( $field['desc'] ) . '</p>' : '';
+		$hint = self::unit_hint( $field );
+		$out .= '' !== $hint ? '<p class="description weeo-unit-hint">' . esc_html( $hint ) . '</p>' : '';
 		$out .= '</div><div class="weeo-row__control">';
 		$out .= self::control( $name, $dom, $field, $value );
 
 		return $out . '</div></div>';
+	}
+
+	/**
+	 * A line height is the one size that is normally written without a unit.
+	 *
+	 * @param array<string,mixed> $field Field.
+	 */
+	private static function is_line_height( array $field ): bool {
+		return 'line-height' === ( $field['prop'] ?? '' )
+			|| 1 === preg_match( '/line[ _-]?height|_lh$/i', ( $field['id'] ?? '' ) . ' ' . ( $field['label'] ?? '' ) );
+	}
+
+	/**
+	 * CSS ignores a size without a unit, so a bare number is read as px.
+	 *
+	 * @param array<string,mixed> $field Field.
+	 */
+	private static function with_unit( array $field, string $value ): string {
+		if ( 1 !== preg_match( '/^-?\d+(\.\d+)?$/', $value ) || 0.0 === (float) $value || self::is_line_height( $field ) ) {
+			return $value;
+		}
+
+		return $value . 'px';
+	}
+
+	/**
+	 * What to type in a size field, shown under its description.
+	 *
+	 * @param array<string,mixed> $field Field.
+	 */
+	private static function unit_hint( array $field ): string {
+		$type = (string) $field['type'];
+
+		if ( false !== stripos( (string) $field['desc'], 'unit' ) ) {
+			return '';
+		}
+
+		if ( 'number' === $type && ! empty( $field['unit'] ) ) {
+			/* translators: %s: CSS unit. */
+			return sprintf( __( 'Type a number only. It is in %s.', 'wee-core' ), (string) $field['unit'] );
+		}
+
+		if ( ! in_array( $type, array( 'dimension', 'spacing', 'dims' ), true ) ) {
+			return '';
+		}
+
+		if ( self::is_line_height( $field ) ) {
+			return __( 'A number alone, like 1.5, is a multiple of the text size. A unit such as px also works.', 'wee-core' );
+		}
+
+		return __( 'Include a unit, for example 60px or 100%. A number alone is read as px.', 'wee-core' );
 	}
 
 	/**

@@ -36,7 +36,7 @@ return array(
 		'logo_bg' => array( 'logo_bg_on' => '1' ),
 	),
 	'field_order' => array(
-		'logo_align', 'margin', 'logo_bg_on', 'logo_bg', 'custom_link',
+		'logo_align', 'margin', 'width', 'max_height', 'logo_bg_on', 'logo_bg', 'custom_link',
 		'head_default', 'logo', 'logo_retina',
 		'head_sticky', 'sticky_logo', 'sticky_logo_retina',
 		'head_mobile', 'mobile_logo', 'mobile_logo_retina',

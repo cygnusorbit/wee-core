@@ -17,8 +17,8 @@ return array(
 	'fields' => array(
 		'logo'          => F::image( __( 'Logo', 'wee-core' ), array( 'desc' => __( 'Shown in the header instead of the site title.', 'wee-core' ) ) ),
 		'logo_retina'   => F::image( __( 'Retina logo (2x)', 'wee-core' ), array( 'desc' => __( 'Optional. Twice the size of the logo, for sharp screens.', 'wee-core' ) ) ),
-		'width'         => F::dim( __( 'Logo width', 'wee-core' ), '180px' ),
-		'margin'        => F::sp( __( 'Logo Margins', 'wee-core' ), 'logo', '.wp-block-site-logo,.weelloow-logo', 'margin', '' ),
+		'width'         => F::dim( __( 'Logo width', 'wee-core' ), '100%' ),
+		'margin'        => F::sp( __( 'Logo Margins', 'wee-core' ), 'logo', '.wp-block-site-logo,.weelloow-logo,.wee-site-logo__link', 'margin', '' ), // wee-patch-1389
 		'show_title'    => F::toggle( __( 'Keep the site title next to the logo', 'wee-core' ), false ),
 		'favicon'       => F::image( __( 'Favicon (site icon)', 'wee-core' ), array( 'desc' => __( 'Used when no site icon is set in the Customizer or Site Editor.', 'wee-core' ) ) ),
 	),
@@ -30,7 +30,6 @@ return array(
 				static function ( $html, $name = '' ) use ( $v ) {
 					$img  = '<img class="wee-site-logo__img" src="' . esc_url( $v['logo'] ) . '" alt="' . esc_attr( (string) $name ) . '" decoding="async"';
 					$img .= '' !== $v['logo_retina'] ? ' srcset="' . esc_url( $v['logo'] ) . ' 1x, ' . esc_url( $v['logo_retina'] ) . ' 2x"' : '';
-					$img .= '' !== $v['width'] ? ' style="width:' . esc_attr( $v['width'] ) . ';max-width:100%;height:auto"' : '';
 					return $img . '>';
 				},
 				10,
@@ -59,6 +58,11 @@ return array(
 		}
 	},
 	'css'    => static function ( array $v ): string {
-		return '.weelloow-logo{display:inline-block}.weelloow-logo img{display:block;width:' . $v['width'] . ';max-width:100%;height:auto}';
+		// wee-patch-1382: one rule for the theme logo and the builder's Site Logo element.
+		// At 100% the logo keeps its shape at the set height and may use the full width.
+		$width  = in_array( (string) $v['width'], array( '', '100%' ), true ) ? 'auto' : $v['width'];
+		$height = isset( $v['max_height'] ) && '' !== (string) $v['max_height'] ? $v['max_height'] : 'auto';
+
+		return '.weelloow-logo{display:inline-block;max-width:100%}.weelloow-logo img,.wee-site-logo img{display:block;width:' . $width . ';height:' . $height . ';max-width:100%;object-fit:contain;object-position:left center}';
 	},
 );

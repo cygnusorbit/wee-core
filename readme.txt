@@ -3,7 +3,7 @@ Contributors: cygnusorbit
 Requires at least: 7.0
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,14 @@ Wee-Core is part of the WeellooW family: WeellooW (theme), Wee-Builder (builder)
 2. Activate it in the WordPress admin.
 
 == Changelog ==
+
+= 1.0.11 =
+* Page Options: a Section Rail tab gives every page, post and item its own rail settings.
+* Logo margins also apply in the editor, so the header there matches the page.
+* Options > Logo: Logo width sits directly above Logo height.
+* Options > Logo: the width is 100% and the height 60px by default, and both now apply to the builder's Site Logo element.
+* Options: a size typed without a unit is read as px (line heights stay plain numbers), and each size field says what to type.
+* Options: Save Changes works again when a hidden field holds a value between two steps (for example a 1.12 line height).
 
 = 1.0.10 =
 * Options > Logo also applies to the builder's Site Logo element.

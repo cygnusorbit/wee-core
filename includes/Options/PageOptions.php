@@ -142,7 +142,6 @@ final class PageOptions {
 				'icon'   => 'dashicons-layout',
 				'fields' => array(
 					'layout'        => array( 'btn', __( 'Layout', 'wee-core' ), __( 'Select boxed or wide layout.', 'wee-core' ), array( '' => __( 'Default', 'wee-core' ), 'wide' => __( 'Wide', 'wee-core' ), 'boxed' => __( 'Boxed', 'wee-core' ) ), '' ),
-					'rail'          => array( 'switch', __( 'Section Rail', 'wee-core' ), __( 'Show a ruler on the right where the section names fly in while you scroll. Sections are found from strips titled "02 / Name". A Section Rail element placed on the page takes over.', 'wee-core' ) ),
 					'trans'         => array( 'select', __( 'Page Transitions', 'wee-core' ), __( 'Choose the animation that plays when visitors navigate to this page. None also disables the transition when navigating away from this page.', 'wee-core' ), array( '' => __( 'Default', 'wee-core' ), 'none' => __( 'None', 'wee-core' ), 'fade' => __( 'Fade', 'wee-core' ), 'slide_up' => __( 'Slide Up', 'wee-core' ), 'slide_down' => __( 'Slide Down', 'wee-core' ), 'zoom' => __( 'Zoom', 'wee-core' ), 'blur' => __( 'Blur', 'wee-core' ), 'reveal' => __( 'Reveal', 'wee-core' ) ) ),
 					'bg_color'      => array( 'color', __( 'Background Color For Page', 'wee-core' ), __( 'Controls the background color for the page. When the color value is set to anything below 100% opacity, the color will overlay the background image if one is uploaded. Hex code, ex: #000. Leave empty for the default value.', 'wee-core' ) ),
 					'bg_image'      => array( 'image', __( 'Background Image For Page', 'wee-core' ), __( 'Select an image to use for a full page background. Currently no default selected. Can be set globally from the Global Options.', 'wee-core' ) ),
@@ -238,6 +237,11 @@ final class PageOptions {
 					'lg_bg'    => array( 'image', __( 'Background Image', 'wee-core' ), __( 'Select an image for the picture area of this item\'s Loop Grid card. It replaces the large letter. Leave empty for the default value.', 'wee-core' ) ),
 				),
 			),
+			'rail'         => array( // wee-patch-1407: the settings of WeellooW > Extras > Section rail, per page.
+				'label'  => __( 'Section Rail', 'wee-core' ),
+				'icon'   => 'dashicons-editor-ol',
+				'fields' => self::rail_fields(),
+			),
 			'seo'          => array(
 				'label'  => __( 'SEO', 'wee-core' ),
 				'icon'   => 'dashicons-search',
@@ -269,6 +273,50 @@ final class PageOptions {
 		self::$schema = (array) apply_filters( 'weelloow_page_options_schema', $schema );
 
 		return self::$schema;
+	}
+
+	/** @return array<string,array<int,mixed>> Section Rail tab. wee-patch-1407 */
+	private static function rail_fields(): array {
+		$def = __( 'Default', 'wee-core' );
+		$yn  = array( '' => $def, 'yes' => __( 'Yes', 'wee-core' ), 'no' => __( 'No', 'wee-core' ) );
+		$yes = static function ( string $label ) use ( $yn ): array {
+			return array( 'btn', $label, '', $yn, '' );
+		};
+		$txt = static function ( string $label, string $desc = '' ): array {
+			return array( 'text', $label, $desc ? $desc : __( 'Leave empty for the default value.', 'wee-core' ) );
+		};
+		$col = static function ( string $label ): array {
+			return array( 'color', $label, __( 'Leave empty for the default value.', 'wee-core' ) );
+		};
+		$font = array( '' => $def );
+
+		if ( class_exists( '\\WeeBuilder\\Extras\\Settings' ) ) {
+			$font = array( '' => $def ) + array_diff_key( \WeeBuilder\Extras\Settings::fonts(), array( '' => '' ) );
+		}
+
+		return array(
+			'rail'                => array( 'btn', __( 'Section Rail', 'wee-core' ), __( 'Default follows WeellooW > Extras > Section rail.', 'wee-core' ), array( '' => $def, 'yes' => __( 'On', 'wee-core' ), 'no' => __( 'Off', 'wee-core' ) ), '' ),
+			'rail_width'          => $txt( __( 'Rail Width', 'wee-core' ), __( 'In pixels, 40 to 120. Leave empty for the default value.', 'wee-core' ) ),
+			'rail_percent'        => $yes( __( 'Show The Percent Counter', 'wee-core' ) ),
+			'rail_title'          => $yes( __( 'Show The Current Section Title', 'wee-core' ) ),
+			'rail_auto'           => $yes( __( 'Detect The Sections From The Page', 'wee-core' ) ),
+			'rail_sections'       => array( 'textarea', __( 'Sections', 'wee-core' ), __( 'One per line: Label | #anchor. Leave empty for the default value.', 'wee-core' ) ),
+			'rail_line_color'     => $col( __( 'Ruler Line Color', 'wee-core' ) ),
+			'rail_accent_color'   => $col( __( 'Marker And Percent Color', 'wee-core' ) ),
+			'rail_active_color'   => $col( __( 'Hover And Active Name Color', 'wee-core' ) ),
+			'rail_font'           => array( 'select', __( 'Font', 'wee-core' ), '', $font ),
+			'rail_font_size'      => $txt( __( 'Font Size', 'wee-core' ), __( 'In pixels. Leave empty for the default value.', 'wee-core' ) ),
+			'rail_font_weight'    => array( 'select', __( 'Font Weight', 'wee-core' ), '', array( '' => $def, '300' => 'Light 300', '400' => 'Regular 400', '500' => 'Medium 500', '600' => 'Semibold 600', '700' => 'Bold 700', '800' => 'Extra bold 800' ) ),
+			'rail_letter_spacing' => $txt( __( 'Letter Spacing', 'wee-core' ), __( 'Hundredths of an em. Leave empty for the default value.', 'wee-core' ) ),
+			'rail_text_case'      => array( 'select', __( 'Text Case', 'wee-core' ), '', array( '' => $def, 'uppercase' => __( 'Uppercase', 'wee-core' ), 'none' => __( 'As typed', 'wee-core' ), 'capitalize' => __( 'Capitalize', 'wee-core' ) ) ),
+			'rail_ruler'          => $yes( __( 'Show The Ruler', 'wee-core' ) ),
+			'rail_side'           => array( 'btn', __( 'Ruler Position', 'wee-core' ), '', array( '' => $def, 'left' => __( 'Left', 'wee-core' ), 'right' => __( 'Right', 'wee-core' ) ), '' ),
+			'rail_ruler_zoom'     => $yes( __( 'Zoom To A Full-Page Overview On Hover', 'wee-core' ) ),
+			'rail_hide_scrollbar' => $yes( __( 'Hide The Browser Scrollbar', 'wee-core' ) ),
+			'rail_fly'            => $yes( __( 'Flying Text', 'wee-core' ) ),
+			'rail_hero'           => $yes( __( 'Hero Wordmark Flight', 'wee-core' ) ),
+			'rail_hero_anchor'    => $txt( __( 'Hero Word Anchor', 'wee-core' ), __( 'The CSS ID of the big word. Leave empty for the default value.', 'wee-core' ) ),
+		);
 	}
 
 	/** @return array<int,string> */
@@ -580,7 +628,7 @@ final class PageOptions {
 			}
 		}
 
-		if ( isset( $out['rail'] ) ) {
+		if ( 'yes' === ( $out['rail'] ?? '' ) ) {
 			update_post_meta( $post_id, '_wee_rail', '1' );
 		} else {
 			delete_post_meta( $post_id, '_wee_rail' );

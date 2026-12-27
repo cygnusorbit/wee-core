@@ -171,7 +171,7 @@ final class Page {
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $messages[ $notice ] ) . '</p></div>';
 		}
 
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="weeo-form' . ( \WeeCore\Options\Parity\Advanced::flag( 'deps_on', true ) ? '' : ' weeo-form--nodeps' ) . '">';
+		echo '<form method="post" novalidate action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="weeo-form' . ( \WeeCore\Options\Parity\Advanced::flag( 'deps_on', true ) ? '' : ' weeo-form--nodeps' ) . '">';
 		wp_nonce_field( 'weelloow_options' );
 		echo '<input type="hidden" name="action" value="weelloow_options"><input type="hidden" name="section" value="' . esc_attr( $current ) . '" data-weeo-section>';
 		echo '<div class="weeo-layout"><ul class="weeo-nav" role="tablist">';
