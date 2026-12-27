@@ -233,6 +233,8 @@ final class PageOptions {
 				'icon'   => 'dashicons-grid-view',
 				'fields' => array(
 					'lg_color' => array( 'color', __( 'Card Color', 'wee-core' ), __( 'Controls the accent color of this item\'s card in a Loop Grid. Leave empty for the default value.', 'wee-core' ) ),
+					'lg_hl'    => array( 'text', __( 'Highlighted Words', 'wee-core' ), __( 'Type the part of the title to show in the highlight color on this item\'s Loop Grid card, ex: W. Capitals must match; if it appears twice, the last one is used. Leave empty for the default value.', 'wee-core' ) ),
+					'lg_hl_color' => array( 'color', __( 'Highlight Color', 'wee-core' ), __( 'Controls the color of the highlighted part of the title. Leave empty to use the Card Color.', 'wee-core' ) ),
 					'lg_logo'  => array( 'image', __( 'Logo Image', 'wee-core' ), __( 'Select a logo to show in place of the first-letter tile on this item\'s Loop Grid card. Leave empty for the default value.', 'wee-core' ) ),
 					'lg_bg'    => array( 'image', __( 'Background Image', 'wee-core' ), __( 'Select an image for the picture area of this item\'s Loop Grid card. It replaces the large letter. Leave empty for the default value.', 'wee-core' ) ),
 				),
