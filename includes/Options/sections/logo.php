@@ -30,7 +30,13 @@ return array(
 				static function ( $html, $name = '' ) use ( $v ) {
 					$img  = '<img class="wee-site-logo__img" src="' . esc_url( $v['logo'] ) . '" alt="' . esc_attr( (string) $name ) . '" decoding="async"';
 					$img .= '' !== $v['logo_retina'] ? ' srcset="' . esc_url( $v['logo'] ) . ' 1x, ' . esc_url( $v['logo_retina'] ) . ' 2x"' : '';
-					return $img . '>';
+					// wee-patch-1425: with other logo versions set, send them along.
+					$more = \WeeCore\Options\Parity\Logo::extras( $v );
+					if ( '' === $more ) {
+						return $img . '>';
+					}
+					return str_replace( 'class="wee-site-logo__img"', 'class="wee-site-logo__img weelloow-logo__img weelloow-logo__img--default"', $img ) . '>'
+						. str_replace( 'class="weelloow-logo__img ', 'class="wee-site-logo__img weelloow-logo__img ', $more );
 				},
 				10,
 				2

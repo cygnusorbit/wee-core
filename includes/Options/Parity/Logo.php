@@ -22,6 +22,7 @@ final class Logo {
 	private const VARIANTS = array(
 		'sticky' => array( 'sticky_logo', 'sticky_logo_retina' ),
 		'mobile' => array( 'mobile_logo', 'mobile_logo_retina' ),
+		'dark'   => array( 'dark_logo', 'dark_logo_retina' ), // wee-patch-1425.
 	);
 
 	/** Widest screen (px) that shows the mobile header: Responsive > Header breakpoint, else the core navigation's 600px. */
@@ -56,7 +57,8 @@ final class Logo {
 		foreach ( self::VARIANTS as $kind => $ids ) {
 			$src = isset( $v[ $ids[0] ] ) ? (string) $v[ $ids[0] ] : '';
 
-			if ( '' === $src ) {
+			// wee-patch-1426: the same file as the default logo is not a variant.
+			if ( '' === $src || ( 'dark' !== $kind && isset( $v['logo'] ) && (string) $v['logo'] === $src ) ) {
 				continue;
 			}
 
@@ -155,6 +157,24 @@ final class Logo {
 		\WeeCore\Options\Features::inject( 'header', 'transform', $fix, 36 );
 	}
 
+	/**
+	 * Swap the default logo for the dark one while the site is dark: the visitor's
+	 * switch, or the device setting when the site has dark colours. wee-patch-1425.
+	 */
+	private static function dark_css(): string {
+		$swap = static function ( string $root ): string {
+			return $root . ' .weelloow-logo__img--default{display:none!important}' . $root . ' .weelloow-logo__img--dark{display:block!important}';
+		};
+
+		$css = '.weelloow-logo__img--dark{display:none!important}' . $swap( ':root[data-wee-theme="dark"]' );
+
+		if ( class_exists( '\WeeBuilder\Style\GlobalStyles' ) && \WeeBuilder\Style\GlobalStyles::has_dark() ) {
+			$css .= '@media (prefers-color-scheme:dark){' . $swap( ':root:not([data-wee-theme="light"])' ) . '}';
+		}
+
+		return $css;
+	}
+
 	/** @param array<string,mixed> $v Logo values. */
 	public static function css( array $v ): string {
 		$css = '';
@@ -165,8 +185,14 @@ final class Logo {
 			$css .= '.wp-block-site-logo,.weelloow-logo{background:' . $bg . ';padding:8px 14px}';
 		}
 
-		$sticky = ! empty( $v['sticky_logo'] );
-		$mobile = ! empty( $v['mobile_logo'] );
+		$main   = isset( $v['logo'] ) ? (string) $v['logo'] : '';
+		$sticky = ! empty( $v['sticky_logo'] ) && (string) $v['sticky_logo'] !== $main;
+		$mobile = ! empty( $v['mobile_logo'] ) && (string) $v['mobile_logo'] !== $main;
+
+		// wee-patch-1425: the dark mode logo takes the default logo's place.
+		if ( ! empty( $v['dark_logo'] ) ) {
+			$css .= self::dark_css();
+		}
 
 		if ( ! $sticky && ! $mobile ) {
 			return $css;
@@ -177,11 +203,12 @@ final class Logo {
 		if ( $sticky ) {
 			$css .= $h . '.is-stuck .weelloow-logo__img--sticky,' . $h . '.is-shrunk .weelloow-logo__img--sticky{display:block!important}';
 			$css .= $h . '.is-stuck .weelloow-logo__img--default,' . $h . '.is-shrunk .weelloow-logo__img--default{display:none!important}';
+			$css .= $h . '.is-stuck .weelloow-logo__img--dark,' . $h . '.is-shrunk .weelloow-logo__img--dark{display:none!important}';
 		}
 
 		if ( $mobile ) {
 			$css .= '@media(max-width:' . self::breakpoint() . 'px){';
-			$css .= 'body ' . $h . ' .weelloow-logo__img--default,body ' . $h . '.is-stuck .weelloow-logo__img--sticky,body ' . $h . '.is-shrunk .weelloow-logo__img--sticky{display:none!important}';
+			$css .= 'body ' . $h . ' .weelloow-logo__img--default,body ' . $h . ' .weelloow-logo__img.weelloow-logo__img--dark,body ' . $h . '.is-stuck .weelloow-logo__img--sticky,body ' . $h . '.is-shrunk .weelloow-logo__img--sticky{display:none!important}';
 			$css .= 'body ' . $h . ' .weelloow-logo__img--mobile{display:block!important}}';
 		}
 

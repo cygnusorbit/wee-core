@@ -259,8 +259,9 @@ final class Extras {
 	public static function visitors( int $id, array $v, bool $track ): int {
 		if ( 'fuzzy' === self::str( $v, 'pv_mode', 'real' ) ) {
 			$p   = array_pad( explode( '|', self::str( $v, 'pv_fuzzy', '25||10|' ) ), 4, '' );
-			$max = is_numeric( $p[0] ) ? (int) $p[0] : 25;
-			$min = is_numeric( $p[2] ) ? (int) $p[2] : 10;
+			// wee-patch-1429: values saved earlier carry "px"; the leading number counts.
+			$max = 1 === preg_match( '/^\s*\d/', $p[0] ) ? (int) $p[0] : 25;
+			$min = 1 === preg_match( '/^\s*\d/', $p[2] ) ? (int) $p[2] : 10;
 
 			return wp_rand( min( $min, $max ), max( $min, $max ) );
 		}

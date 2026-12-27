@@ -382,7 +382,7 @@ final class Fields {
 	 * @param array<string,mixed> $field Field.
 	 */
 	private static function with_unit( array $field, string $value ): string {
-		if ( 1 !== preg_match( '/^-?\d+(\.\d+)?$/', $value ) || 0.0 === (float) $value || self::is_line_height( $field ) ) {
+		if ( 1 !== preg_match( '/^-?\d+(\.\d+)?$/', $value ) || 0.0 === (float) $value || ! empty( $field['unitless'] ) || self::is_line_height( $field ) ) { // wee-patch-1429
 			return $value;
 		}
 

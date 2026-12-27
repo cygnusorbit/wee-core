@@ -116,6 +116,7 @@ class ExtrasTest extends WP_UnitTestCase {
 	public function test_visitors_fuzzy_and_real(): void {
 		$p = self::factory()->post->create();
 		$v = array( 'pv_mode' => 'fuzzy', 'pv_fuzzy' => '7||7|' );
+		$this->assertSame( 7, \WeeCore\Options\Parity\Extras::visitors( 1, array( 'pv_mode' => 'fuzzy', 'pv_fuzzy' => '7px||7px|' ), false ) );
 		$this->assertSame( 7, Extras::visitors( $p, $v, false ) );
 
 		$_SERVER['REMOTE_ADDR'] = '10.0.0.1';

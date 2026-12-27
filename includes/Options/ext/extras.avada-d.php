@@ -87,7 +87,7 @@ return array(
 		'pv_counting'       => F::select( __( 'Post Views User Type Counting', 'wee-core' ), array( 'all' => __( 'All', 'wee-core' ), 'logged_out' => __( 'Logged Out', 'wee-core' ), 'non_admins' => __( 'Non-Admins', 'wee-core' ) ), 'all', array( 'group' => 'views' ) ),
 		'vis_method'        => F::choice( __( 'Current Post Visitor Counter', 'wee-core' ), array( 'page_load' => __( 'Page Load', 'wee-core' ), 'ajax' => __( 'Ajax', 'wee-core' ), 'disabled' => __( 'Disabled', 'wee-core' ) ), 'disabled', array( 'group' => 'views' ) ),
 		'vis_hash'          => $weeo_t( __( 'Anonymize IPs', 'wee-core' ), false, 'views' ),
-		'pv_fuzzy'          => F::sp( __( 'Current Post Visitor Counter Fuzzy Values', 'wee-core' ), 'views', '', 'padding', '25||10|', array( 'sides' => array( 0, 2 ) ) ),
+		'pv_fuzzy'          => F::sp( __( 'Current Post Visitor Counter Fuzzy Values', 'wee-core' ), 'views', '', 'padding', '25||10|', array( 'sides' => array( 0, 2 ), 'unitless' => true ) ),
 		'vis_live'          => $weeo_t( __( 'Current Post Visitor Live Counter', 'wee-core' ), false, 'views' ),
 		'vis_interval'      => F::n( __( 'Current Post Visitor Live Counter Update Interval', 'wee-core' ), 'views', '60', '', '', '', array( 'min' => 15, 'max' => 300, 'step' => 1 ) ),
 	),

@@ -40,8 +40,9 @@ class LogoTest extends WP_UnitTestCase {
 		$ids  = array_keys( $logo['fields'] );
 
 		$this->assertSame(
-			array( 'logo_align', 'margin', 'logo_bg_on', 'logo_bg', 'custom_link', 'head_default', 'logo', 'logo_retina', 'head_sticky', 'sticky_logo', 'sticky_logo_retina', 'head_mobile', 'mobile_logo', 'mobile_logo_retina', 'favicon', 'apple_icon', 'android_icon', 'tile_icon' ),
-			array_slice( $ids, 0, 18 )
+			array( 'logo_align', 'margin', 'width', 'max_height', 'logo_bg_on', 'logo_bg', 'custom_link', 'head_default', 'logo', 'logo_retina', 'head_sticky', 'sticky_logo', 'sticky_logo_retina', 'head_mobile', 'mobile_logo', 'mobile_logo_retina', 'head_dark', 'dark_logo', 'dark_logo_retina', 'favicon', 'apple_icon', 'android_icon', 'tile_icon' ),
+			array_slice( $ids, 0, 23 ) // wee-patch-1431
+		
 		);
 		$this->assertSame( 'choice', $logo['fields']['logo_align']['type'] );
 		$this->assertSame( 'spacing', $logo['fields']['margin']['type'] );
@@ -89,6 +90,12 @@ class LogoTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'background:var(--wee-color-primary);padding:8px 14px', $css );
 		$this->assertStringContainsString( '.is-stuck .weelloow-logo__img--sticky', $css );
 		$this->assertStringContainsString( '@media(max-width:600px)', $css );
+	}
+
+	public function test_dark_logo_is_added_and_swapped_in_dark_mode(): void {
+		$this->assertStringContainsString( 'weelloow-logo__img--dark', Logo::extras( array( 'dark_logo' => 'https://e.test/d.png' ) ) );
+		$this->assertStringContainsString( ':root[data-wee-theme="dark"] .weelloow-logo__img--dark{display:block!important}', Logo::css( array( 'dark_logo' => 'https://e.test/d.png' ) ) );
+		$this->assertStringNotContainsString( '--dark', Logo::css( array() ) );
 	}
 
 	public function test_logo_background_off_writes_no_background(): void {
