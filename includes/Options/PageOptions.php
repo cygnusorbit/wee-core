@@ -167,6 +167,17 @@ final class PageOptions {
 					'menu'            => array( 'menu', __( 'Main Navigation Menu', 'wee-core' ), __( 'Select which menu displays on this page.', 'wee-core' ) ),
 				),
 			),
+			'loop_grid'    => array(
+				'label'  => __( 'Loop Grid', 'wee-core' ),
+				'icon'   => 'dashicons-grid-view',
+				'fields' => array(
+					'lg_color' => array( 'color', __( 'Card Color', 'wee-core' ), __( 'Controls the accent color of this item\'s card in a Loop Grid. Leave empty for the default value.', 'wee-core' ) ),
+					'lg_hl'    => array( 'text', __( 'Highlighted Words', 'wee-core' ), __( 'Type the part of the title to show in the highlight color on this item\'s Loop Grid card, ex: W. Capitals must match; if it appears twice, the last one is used. Leave empty for the default value.', 'wee-core' ) ),
+					'lg_hl_color' => array( 'color', __( 'Highlight Color', 'wee-core' ), __( 'Controls the color of the highlighted part of the title. Leave empty to use the Card Color.', 'wee-core' ) ),
+					'lg_logo'  => array( 'image', __( 'Logo Image', 'wee-core' ), __( 'Select a logo to show in place of the first-letter tile on this item\'s Loop Grid card. Leave empty for the default value.', 'wee-core' ) ),
+					'lg_bg'    => array( 'image', __( 'Background Image', 'wee-core' ), __( 'Select an image for the picture area of this item\'s Loop Grid card. It replaces the large letter. Leave empty for the default value.', 'wee-core' ) ),
+				),
+			),
 			'sliders'      => array(
 				'label'  => __( 'Sliders', 'wee-core' ),
 				'icon'   => 'dashicons-images-alt2',
@@ -226,17 +237,6 @@ final class PageOptions {
 					'footer_widgets' => array( 'btn', __( 'Display Widgets Areas', 'wee-core' ), __( 'Choose to show or hide the footer widget areas.', 'wee-core' ), $dsn, '' ),
 					'footer_copy'    => array( 'btn', __( 'Display Copyright Area', 'wee-core' ), __( 'Choose to show or hide the copyright area.', 'wee-core' ), $dsn, '' ),
 					'footer_full'    => array( 'btn', __( '100% Footer Width', 'wee-core' ), __( 'Choose to set footer width to 100% of the browser width. Select "No" for site width.', 'wee-core' ), $dsn, '' ),
-				),
-			),
-			'loop_grid'    => array(
-				'label'  => __( 'Loop Grid', 'wee-core' ),
-				'icon'   => 'dashicons-grid-view',
-				'fields' => array(
-					'lg_color' => array( 'color', __( 'Card Color', 'wee-core' ), __( 'Controls the accent color of this item\'s card in a Loop Grid. Leave empty for the default value.', 'wee-core' ) ),
-					'lg_hl'    => array( 'text', __( 'Highlighted Words', 'wee-core' ), __( 'Type the part of the title to show in the highlight color on this item\'s Loop Grid card, ex: W. Capitals must match; if it appears twice, the last one is used. Leave empty for the default value.', 'wee-core' ) ),
-					'lg_hl_color' => array( 'color', __( 'Highlight Color', 'wee-core' ), __( 'Controls the color of the highlighted part of the title. Leave empty to use the Card Color.', 'wee-core' ) ),
-					'lg_logo'  => array( 'image', __( 'Logo Image', 'wee-core' ), __( 'Select a logo to show in place of the first-letter tile on this item\'s Loop Grid card. Leave empty for the default value.', 'wee-core' ) ),
-					'lg_bg'    => array( 'image', __( 'Background Image', 'wee-core' ), __( 'Select an image for the picture area of this item\'s Loop Grid card. It replaces the large letter. Leave empty for the default value.', 'wee-core' ) ),
 				),
 			),
 			'rail'         => array( // wee-patch-1407: the settings of WeellooW > Extras > Section rail, per page.
