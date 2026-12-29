@@ -2,10 +2,11 @@
 /**
  * Plugin Name:       Wee-Core
  * Description:       Shared additions and core extras for the WeellooW family.
- * Version:           1.0.14
+ * Version:           1.0.15
  * Requires at least: 7.0
  * Requires PHP:      8.1
- * Author:            WeellooW
+ * Author:            1HotDesigns
+ * Author URI:        https://1hotdesigns.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       wee-core
@@ -15,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WEE_CORE_VERSION', '1.0.14' );
+define( 'WEE_CORE_VERSION', '1.0.15' );
 define( 'WEE_CORE_FILE', __FILE__ );
 define( 'WEE_CORE_PATH', plugin_dir_path( __FILE__ ) );
 
